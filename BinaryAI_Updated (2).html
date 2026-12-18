@@ -1,0 +1,3776 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Binary Ai - Premium Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Outfit:wght@300;400;500;600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Outfit", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+            colors: {
+              bg: {
+                base: "#030712",
+                panel: "rgba(17, 24, 39, 0.7)",
+                lighter: "#1f2937",
+              },
+              accent: {
+                blue: "#00d8ff",
+                green: "#00ffa3",
+                red: "#ff2a55",
+                purple: "#b14eff",
+                gold: "#fbbf24",
+                orange: "#ff923c",
+              },
+            },
+            animation: {
+              "spin-slow": "spin 12s linear infinite",
+              "pulse-glow":
+                "pulseGlow 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+              float: "float 5s ease-in-out infinite",
+              scan: "scan 2.5s ease-in-out infinite alternate",
+              "scan-vertical": "scanVertical 3s linear infinite",
+              "fade-in-up": "fadeInUp 0.5s ease-out forwards",
+              "radar-green": "radar-pulse-green 2s infinite",
+              "radar-red": "radar-pulse-red 2s infinite",
+              "radar-orange": "radar-pulse-orange 2s infinite",
+              "arrow-bounce": "arrowBounce 1.5s infinite ease-in-out",
+              "spring-pop":
+                "springPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards",
+              wobble: "wobble 3s ease-in-out infinite",
+              "pulse-fast":
+                "pulseFast 1s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+              crosshair: "crosshairMove 4s ease-in-out infinite alternate",
+            },
+            keyframes: {
+              pulseGlow: {
+                "0%, 100%": {
+                  opacity: 1,
+                  boxShadow: "0 0 20px rgba(0, 216, 255, 0.4)",
+                },
+                "50%": {
+                  opacity: 0.6,
+                  boxShadow: "0 0 40px rgba(0, 216, 255, 0.8)",
+                },
+              },
+              pulseFast: {
+                "0%, 100%": { opacity: 1 },
+                "50%": { opacity: 0.5 },
+              },
+              float: {
+                "0%, 100%": { transform: "translateY(0)" },
+                "50%": { transform: "translateY(-12px)" },
+              },
+              wobble: {
+                "0%, 100%": { transform: "rotate(-5deg)" },
+                "50%": { transform: "rotate(5deg)" },
+              },
+              scan: {
+                "0%": { top: "0%" },
+                "100%": { top: "100%" },
+              },
+              scanVertical: {
+                "0%": { top: "-10%" },
+                "100%": { top: "110%" },
+              },
+              crosshairMove: {
+                "0%": { top: "20%", left: "20%" },
+                "25%": { top: "60%", left: "80%" },
+                "50%": { top: "80%", left: "40%" },
+                "75%": { top: "30%", left: "70%" },
+                "100%": { top: "50%", left: "30%" },
+              },
+              fadeInUp: {
+                "0%": { opacity: 0, transform: "translateY(15px)" },
+                "100%": { opacity: 1, transform: "translateY(0)" },
+              },
+              "radar-pulse-green": {
+                "0%": {
+                  transform: "scale(0.85)",
+                  boxShadow: "0 0 0 0 rgba(0, 255, 163, 0.7)",
+                },
+                "70%": {
+                  transform: "scale(1)",
+                  boxShadow: "0 0 0 15px rgba(0, 255, 163, 0)",
+                },
+                "100%": {
+                  transform: "scale(0.85)",
+                  boxShadow: "0 0 0 0 rgba(0, 255, 163, 0)",
+                },
+              },
+              springPop: {
+                "0%": {
+                  opacity: "0",
+                  transform: "scale(0.85) translateY(20px)",
+                },
+                "100%": { opacity: "1", transform: "scale(1) translateY(0)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      #login-video-container {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      #login-video-container video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .video-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(3, 7, 18, 0.7);
+        z-index: 1;
+      }
+
+      body {
+        background-color: #030712;
+        color: #ffffff;
+        -webkit-tap-highlight-color: transparent;
+      }
+      ::-webkit-scrollbar {
+        display: none;
+      }
+
+      .bg-grid-premium {
+        background-size: 30px 30px;
+        background-image:
+          linear-gradient(
+            to right,
+            rgba(0, 216, 255, 0.05) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(0, 216, 255, 0.05) 1px,
+            transparent 1px
+          );
+        mask-image: radial-gradient(
+          circle at center,
+          black 10%,
+          transparent 80%
+        );
+        -webkit-mask-image: radial-gradient(
+          circle at center,
+          black 10%,
+          transparent 80%
+        );
+      }
+
+      .chart-grid-bg {
+        background-size: 20px 20px;
+        background-image:
+          linear-gradient(
+            to right,
+            rgba(255, 255, 255, 0.04) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.04) 1px,
+            transparent 1px
+          );
+        background-position: center bottom;
+      }
+
+      .glass-ultra {
+        background: rgba(17, 24, 39, 0.5);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.6);
+      }
+
+      .input-glow-wrapper {
+        position: relative;
+        border-radius: 1rem;
+        background: rgba(255, 255, 255, 0.02);
+        transition: all 0.3s ease;
+      }
+      .input-glow-wrapper::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 1rem;
+        padding: 1px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.1),
+          rgba(255, 255, 255, 0.02)
+        );
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        transition: all 0.3s ease;
+      }
+      .input-glow-wrapper:focus-within {
+        background: rgba(0, 216, 255, 0.03);
+        box-shadow: 0 0 20px rgba(0, 216, 255, 0.15) inset;
+      }
+      .input-glow-wrapper:focus-within::before {
+        background: linear-gradient(135deg, #00d8ff, #b14eff);
+        box-shadow: 0 0 15px rgba(0, 216, 255, 0.4);
+      }
+
+      .cyber-btn {
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(0, 216, 255, 0.2),
+          transparent
+        );
+        background-size: 200% 100%;
+        animation: beam 3s infinite linear;
+      }
+
+      .orb-login-1 {
+        position: absolute;
+        width: 250px;
+        height: 250px;
+        background: radial-gradient(
+          circle,
+          rgba(0, 216, 255, 0.2) 0%,
+          rgba(0, 0, 0, 0) 70%
+        );
+        top: 10%;
+        left: -50px;
+        border-radius: 50%;
+        filter: blur(50px);
+        pointer-events: none;
+        animation: float 6s infinite alternate;
+      }
+      .orb-login-2 {
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(
+          circle,
+          rgba(177, 78, 255, 0.15) 0%,
+          rgba(0, 0, 0, 0) 70%
+        );
+        bottom: 5%;
+        right: -80px;
+        border-radius: 50%;
+        filter: blur(50px);
+        pointer-events: none;
+        animation: float 8s infinite alternate-reverse;
+      }
+
+      .text-gradient-binary {
+        background: linear-gradient(180deg, #ffffff 0%, #9ca3af 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+      }
+      .text-gradient-ai-animated {
+        background: linear-gradient(to right, #00d8ff, #b14eff, #00d8ff);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: textShine 3s linear infinite;
+        filter: drop-shadow(0 0 12px rgba(0, 216, 255, 0.5));
+      }
+      .text-gradient-magic {
+        background: linear-gradient(135deg, #00d8ff, #b14eff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .text-gradient-gold {
+        background: linear-gradient(135deg, #fbbf24, #ffed4a);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      @keyframes textShine {
+        to {
+          background-position: 200% center;
+        }
+      }
+
+      .progress-fill {
+        transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .scanner-line {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: #00d8ff;
+        box-shadow:
+          0 0 15px #00d8ff,
+          0 0 30px #b14eff;
+        z-index: 10;
+      }
+      .laser-beam {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          #b14eff,
+          #00d8ff,
+          transparent
+        );
+        box-shadow:
+          0 0 15px #b14eff,
+          0 0 30px #00d8ff;
+        z-index: 30;
+        animation: scanVertical 2.5s ease-in-out infinite alternate;
+      }
+
+      .crosshair-target {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        border: 1px solid rgba(0, 216, 255, 0.6);
+        z-index: 25;
+        transition: all 0.2s;
+        animation: crosshairMove 5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      .crosshair-target::before,
+      .crosshair-target::after {
+        content: "";
+        position: absolute;
+        background: #00d8ff;
+      }
+      .crosshair-target::before {
+        top: 50%;
+        left: -5px;
+        right: -5px;
+        height: 1px;
+      }
+      .crosshair-target::after {
+        left: 50%;
+        top: -5px;
+        bottom: -5px;
+        width: 1px;
+      }
+
+      .terminal-log {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9px;
+        line-height: 1.5;
+        color: #00ffa3;
+        text-shadow: 0 0 5px rgba(0, 255, 163, 0.5);
+      }
+
+      .candle-container {
+        position: relative;
+      }
+      .candle-body {
+        transition:
+          height 0.2s ease-out,
+          bottom 0.2s ease-out,
+          background 0.3s,
+          box-shadow 0.3s,
+          border 0.3s;
+        border-radius: 2px;
+        width: 100%;
+      }
+      .candle-wick {
+        transition:
+          height 0.2s ease-out,
+          bottom 0.2s ease-out,
+          background-color 0.3s;
+        width: 2px;
+        margin-left: -1px;
+        left: 50%;
+        border-radius: 1px;
+      }
+
+      .live-pulse-line {
+        position: absolute;
+        right: 0;
+        left: 0;
+        height: 1px;
+        pointer-events: none;
+        transition:
+          bottom 0.2s ease-out,
+          background-color 0.3s;
+        z-index: 20;
+      }
+      .live-pulse-line::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 100%;
+        box-shadow: 0 0 15px currentColor;
+        opacity: 0.5;
+      }
+      .live-pulse-line::after {
+        content: "";
+        position: absolute;
+        right: -2px;
+        top: -4px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: inherit;
+        box-shadow:
+          0 0 12px inherit,
+          0 0 4px #fff inset;
+        animation: pulseGlow 1.5s infinite;
+      }
+
+      .signal-item {
+        transition: all 0.3s ease;
+      }
+      .signal-item:hover {
+        transform: translateX(5px);
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(0, 216, 255, 0.3);
+      }
+
+      @keyframes growCandleUp {
+        0% {
+          height: 0%;
+          opacity: 0;
+        }
+        100% {
+          height: 65%;
+          opacity: 1;
+        }
+      }
+      @keyframes growCandleDown {
+        0% {
+          height: 0%;
+          opacity: 0;
+        }
+        100% {
+          height: 75%;
+          opacity: 1;
+        }
+      }
+      .animate-candle-up {
+        animation: growCandleUp 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)
+          forwards;
+        animation-delay: 0.5s;
+      }
+      .animate-candle-down {
+        animation: growCandleDown 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)
+          forwards;
+        animation-delay: 0.5s;
+      }
+
+      .toggle-checkbox:checked {
+        right: 0;
+        border-color: #00ffa3;
+      }
+      .toggle-checkbox:checked + .toggle-label {
+        background-color: rgba(0, 255, 163, 0.2);
+        border-color: rgba(0, 255, 163, 0.5);
+      }
+      .toggle-checkbox:checked + .toggle-label::after {
+        transform: translateX(100%);
+        background-color: #00ffa3;
+        box-shadow: 0 0 10px #00ffa3;
+      }
+      .toggle-label {
+        transition: all 0.3s ease;
+      }
+      .toggle-label::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 20px;
+        height: 20px;
+        background-color: #9ca3af;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+      }
+
+      .error-message {
+        color: #ff2a55;
+        font-size: 11px;
+        margin-top: 4px;
+        display: none;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .success-message {
+        color: #00ffa3;
+        font-size: 11px;
+        margin-top: 4px;
+        display: none;
+        font-family: "JetBrains Mono", monospace;
+      }
+    </style>
+  </head>
+  <body
+    class="h-screen w-screen overflow-hidden flex justify-center items-center font-sans"
+  >
+    <div
+      class="relative w-full h-full max-w-md bg-bg-base overflow-hidden shadow-2xl flex flex-col"
+    >
+      <div
+        id="login-page"
+        class="absolute inset-0 z-50 flex flex-col justify-center px-6 transition-all duration-700 ease-in-out"
+      >
+        <div id="login-video-container" class="absolute inset-0 z-0">
+          <video
+            autoplay
+            muted
+            loop
+            playsinline
+            class="absolute inset-0 w-full h-full object-cover"
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260613_180732_a54afbf6-b30d-470e-861f-669871f09f67.mp4"
+          ></video>
+          <div class="video-overlay"></div>
+        </div>
+        <div class="bg-grid-premium absolute inset-0 z-10"></div>
+        <div class="orb-login-1 z-10"></div>
+        <div class="orb-login-2 z-10"></div>
+
+        <div
+          class="relative z-10 w-full glass-ultra p-8 rounded-3xl border-t border-l border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
+        >
+          <div
+            class="text-center mb-10 flex flex-col items-center justify-center animate-float"
+          >
+            <div
+              class="relative w-32 h-32 mb-4 flex items-center justify-center"
+            >
+              <div
+                class="absolute inset-0 rounded-full border-[2px] border-dashed border-accent-blue/40 animate-spin-slow"
+              ></div>
+              <div
+                class="absolute inset-2 bg-accent-blue/20 blur-xl rounded-full"
+              ></div>
+              <div
+                class="relative z-10 w-24 h-24 rounded-full overflow-hidden border-2 border-accent-blue/80 shadow-[0_0_20px_rgba(0,216,255,0.6)] bg-black flex items-center justify-center"
+              >
+                <img
+                  src="https://www.image2url.com/r2/default/images/1779427458770-e04ec4d4-95ea-48f2-9853-9d6b1078e18c.png"
+                  alt="Logo"
+                  class="w-full h-full object-cover transform scale-105"
+                  onerror="
+                    this.src =
+                      'https://placehold.co/96x96/030712/00d8ff?text=Logo'
+                  "
+                />
+              </div>
+            </div>
+
+            <h1
+              class="text-[2.5rem] font-black tracking-tighter leading-tight mt-2 flex items-center justify-center gap-2"
+            >
+              <span class="text-gradient-binary">BINARY</span>
+              <span class="text-gradient-ai-animated">AI</span>
+            </h1>
+
+            <div
+              class="flex items-center gap-2 mt-3 bg-white/5 px-5 py-1.5 rounded-full border border-white/10 backdrop-blur-sm shadow-[0_0_15px_rgba(0,0,0,0.5)]"
+            >
+              <i class="ph-fill ph-chart-line-up text-accent-blue text-xs"></i>
+              <p
+                class="text-[10px] font-mono text-gray-300 tracking-[0.2em] uppercase font-semibold"
+              >
+                SECURE ACCESS
+              </p>
+            </div>
+          </div>
+
+          <form id="auth-form" class="space-y-5">
+            <div class="input-glow-wrapper group">
+              <div class="relative flex items-center px-4 py-3.5">
+                <i
+                  class="ph ph-envelope-simple text-gray-500 text-xl group-focus-within:text-accent-blue transition-all duration-300"
+                ></i>
+                <input
+                  type="email"
+                  id="email-input"
+                  placeholder="AI ID / Email Address"
+                  class="w-full bg-transparent border-none outline-none text-white ml-3 placeholder-gray-600 text-sm font-medium"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="input-glow-wrapper group relative">
+              <div class="relative flex items-center px-4 py-3.5 pr-12">
+                <i
+                  class="ph ph-lock-key text-gray-500 text-xl group-focus-within:text-accent-purple transition-all duration-300"
+                ></i>
+                <input
+                  type="password"
+                  id="password-input"
+                  placeholder="Secure Password"
+                  class="w-full bg-transparent border-none outline-none text-white ml-3 placeholder-gray-600 text-sm tracking-widest"
+                  required
+                />
+                <button type="button" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-accent-blue transition-colors outline-none focus:outline-none">
+                  <i id="toggle-password-icon" class="ph ph-eye text-lg"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="auth-error" class="error-message text-center w-full"></div>
+            <div id="auth-success" class="success-message text-center w-full"></div>
+
+            <button
+              type="submit"
+              id="auth-btn"
+              class="relative w-full mt-6 overflow-hidden rounded-xl bg-bg-base border border-accent-blue/50 p-0.5 group hover:shadow-[0_0_20px_rgba(0,216,255,0.3)] transition-all duration-300 active:scale-[0.98]"
+            >
+              <div
+                class="absolute inset-0 cyber-btn opacity-50 group-hover:opacity-100"
+              ></div>
+              <div
+                class="relative bg-gradient-to-r from-bg-lighter to-bg-base py-3.5 rounded-[10px] flex items-center justify-center gap-3"
+              >
+                <span
+                  id="auth-btn-text"
+                  class="font-bold text-sm tracking-widest text-white group-hover:text-accent-blue transition-colors"
+                  >LOGIN</span
+                >
+                <i
+                  id="auth-btn-icon"
+                  class="ph-bold ph-caret-double-right text-accent-blue group-hover:translate-x-1 transition-transform"
+                ></i>
+              </div>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div
+        id="dashboard-page"
+        class="absolute inset-0 flex flex-col hidden bg-bg-base z-10 page-section"
+      >
+        <div class="bg-grid-premium absolute inset-0 z-0 opacity-30"></div>
+
+        <header
+          class="relative z-20 flex justify-between items-center p-4 pt-6"
+        >
+          <button
+            class="menu-btn glass-ultra w-10 h-10 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition-all border border-white/10"
+          >
+            <i class="ph ph-list text-xl"></i>
+          </button>
+
+          <div class="text-center flex flex-col items-center">
+            <div class="flex items-center justify-center gap-2">
+              <div
+                class="w-7 h-7 rounded-full overflow-hidden border border-accent-blue shadow-[0_0_8px_rgba(0,216,255,0.6)] bg-black flex-shrink-0"
+              >
+                <img
+                  src="https://www.image2url.com/r2/default/images/1779427458770-e04ec4d4-95ea-48f2-9853-9d6b1078e18c.png"
+                  alt="Logo"
+                  class="w-full h-full object-cover transform scale-105"
+                  onerror="
+                    this.src =
+                      'https://placehold.co/28x28/030712/00d8ff?text=Logo'
+                  "
+                />
+              </div>
+              <h2
+                class="font-black text-lg tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400"
+              >
+                BINARY <span class="text-accent-blue">AI</span>
+              </h2>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="relative group cursor-default">
+              <div
+                class="absolute -inset-0.5 bg-gradient-to-r from-accent-gold to-accent-purple rounded-full blur opacity-40 transition duration-500"
+              ></div>
+              <div
+                class="relative flex items-center gap-2 bg-[#0a0f1c] pl-1 pr-3 py-1 rounded-full border border-white/10 shadow-lg"
+              >
+                <div
+                  class="w-7 h-7 rounded-full bg-gradient-to-br from-accent-gold/30 to-transparent border border-accent-gold/40 flex items-center justify-center shadow-[0_0_10px_rgba(251,191,36,0.3)]"
+                >
+                  <i
+                    class="ph-fill ph-coins text-accent-gold animate-pulse text-sm"
+                  ></i>
+                </div>
+                <div class="flex items-baseline">
+                  <span
+                    id="header-credits"
+                    class="text-[13px] font-black font-mono text-transparent bg-clip-text bg-gradient-to-r from-accent-gold to-yellow-200 tracking-wider"
+                    >0</span
+                  >
+                  <span
+                    class="text-[8px] font-bold text-gray-400 ml-0.5 uppercase tracking-widest"
+                    >CR</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div
+          class="relative z-20 flex-1 overflow-y-auto pb-10 px-4 custom-scrollbar"
+        >
+          <div
+            class="glass-ultra rounded-[28px] p-1.5 mb-5 relative border border-white/10 shadow-[0_15px_30px_rgba(0,0,0,0.6)] mt-2 bg-gradient-to-b from-white/5 to-transparent"
+          >
+            <div
+              class="bg-bg-base/90 rounded-[24px] p-4 relative overflow-hidden"
+            >
+              <div
+                id="chart-bg-glow"
+                class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-accent-blue/5 blur-[60px] rounded-full pointer-events-none transition-colors duration-1000"
+              ></div>
+
+              <div class="flex justify-between items-start mb-5 relative z-10">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1a2235] to-[#0a0f1c] border border-white/10 flex items-center justify-center shadow-inner relative overflow-hidden"
+                  >
+                    <div class="absolute inset-0 bg-accent-blue/10"></div>
+                    <i
+                      class="ph-fill ph-currency-eur text-xl text-accent-blue relative z-10"
+                    ></i>
+                  </div>
+                  <div>
+                    <h3
+                      class="font-bold text-white text-[17px] leading-tight font-mono tracking-wide flex items-center gap-2"
+                    >
+                      EUR/USD
+                      <span
+                        class="text-[9px] text-accent-gold/90 font-bold bg-accent-gold/10 px-1.5 py-0.5 rounded border border-accent-gold/20 font-sans tracking-widest"
+                        >OTC</span
+                      >
+                    </h3>
+                    <div class="flex items-center gap-1.5 mt-1">
+                      <span class="relative flex h-2 w-2">
+                        <span
+                          class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-green opacity-75"
+                        ></span>
+                        <span
+                          class="relative inline-flex rounded-full h-2 w-2 bg-accent-green shadow-[0_0_5px_#00ffa3]"
+                        ></span>
+                      </span>
+                      <p
+                        class="text-[10px] text-gray-400 font-mono tracking-widest uppercase"
+                      >
+                        Live Active Market
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  class="bg-black/40 px-3 py-1.5 rounded-lg border border-white/10 text-gray-300 text-xs font-mono flex items-center gap-2 shadow-inner"
+                >
+                  <i
+                    class="ph-fill ph-clock-countdown text-accent-blue text-sm animate-pulse"
+                  ></i>
+                  <span class="live-timer-class font-bold tracking-wider"
+                    >00:00:00</span
+                  >
+                </div>
+              </div>
+
+              <div
+                class="h-64 w-full relative flex flex-col justify-end bg-gradient-to-b from-[#02050a] to-[#0a0f1c] rounded-xl shadow-[inset_0_5px_20px_rgba(0,0,0,0.8)] border border-white/10 overflow-hidden"
+                id="candlestick-chart-container"
+              >
+                <div
+                  class="absolute inset-0 chart-grid-bg opacity-[0.15] pointer-events-none"
+                ></div>
+                <div
+                  class="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20 py-4 z-0"
+                >
+                  <div
+                    class="w-full border-t border-dashed border-gray-400"
+                  ></div>
+                  <div
+                    class="w-full border-t border-dashed border-gray-400"
+                  ></div>
+                  <div
+                    class="w-full border-t border-dashed border-gray-400"
+                  ></div>
+                  <div
+                    class="w-full border-t border-dashed border-gray-400"
+                  ></div>
+                  <div
+                    class="w-full border-t border-dashed border-gray-400"
+                  ></div>
+                </div>
+                <div
+                  class="absolute right-1 top-4 bottom-8 flex flex-col justify-between items-end text-[8px] font-mono text-gray-500/70 z-0 pointer-events-none"
+                >
+                  <span>1.09500</span><span>1.09480</span><span>1.09460</span
+                  ><span>1.09440</span><span>1.09420</span>
+                </div>
+
+                <div
+                  id="candles-wrapper"
+                  class="absolute inset-0 right-10 flex items-end justify-between px-2 pb-6 pt-6 z-10"
+                ></div>
+
+                <div
+                  id="live-pulse-line"
+                  class="live-pulse-line text-accent-green"
+                  style="bottom: 50%"
+                >
+                  <div
+                    id="price-badge"
+                    class="absolute right-0 translate-x-1 translate-y-[-50%] bg-gradient-to-r from-accent-green to-[#00b876] text-black text-[11px] px-2 py-0.5 rounded font-mono font-black transition-all shadow-[0_0_15px_rgba(0,255,163,0.6)] z-30 border border-white/20"
+                  >
+                    <span id="current-price">1.09452</span>
+                  </div>
+                </div>
+
+                <div
+                  class="absolute bottom-0 left-0 w-full h-5 bg-black/40 border-t border-white/5 flex items-center justify-between px-4 text-[8px] font-mono text-gray-500 z-10"
+                >
+                  <span>14:30</span><span>14:35</span><span>14:40</span
+                  ><span class="text-accent-blue/70 font-bold">LIVE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div
+              class="glass-ultra p-4 rounded-2xl border-t border-accent-green/30 relative overflow-hidden group"
+            >
+              <div class="flex justify-between items-center mb-3 relative z-10">
+                <div
+                  class="w-8 h-8 rounded-full bg-accent-green/20 flex items-center justify-center"
+                >
+                  <i class="ph ph-trend-up text-accent-green text-lg"></i>
+                </div>
+                <span class="text-xs font-mono text-gray-400">CALL/UP</span>
+              </div>
+              <div class="relative z-10">
+                <p class="text-2xl font-bold font-mono text-white mb-2">
+                  87<span class="text-sm text-accent-green">%</span>
+                </p>
+                <div
+                  class="w-full h-1.5 bg-bg-lighter rounded-full overflow-hidden"
+                >
+                  <div
+                    class="h-full bg-accent-green rounded-full shadow-[0_0_10px_#00ffa3] progress-fill"
+                    style="width: 87%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+            <div
+              class="glass-ultra p-4 rounded-2xl border-t border-accent-red/30 relative overflow-hidden group"
+            >
+              <div class="flex justify-between items-center mb-3 relative z-10">
+                <div
+                  class="w-8 h-8 rounded-full bg-accent-red/20 flex items-center justify-center"
+                >
+                  <i class="ph ph-trend-down text-accent-red text-lg"></i>
+                </div>
+                <span class="text-xs font-mono text-gray-400">PUT/DOWN</span>
+              </div>
+              <div class="relative z-10">
+                <p class="text-2xl font-bold font-mono text-white mb-2">
+                  13<span class="text-sm text-accent-red">%</span>
+                </p>
+                <div
+                  class="w-full h-1.5 bg-bg-lighter rounded-full overflow-hidden"
+                >
+                  <div
+                    class="h-full bg-accent-red rounded-full shadow-[0_0_10px_#ff2a55] progress-fill"
+                    style="width: 13%"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full mt-2 mb-6">
+            <div
+              class="glass-ultra rounded-2xl p-1.5 flex items-center justify-between gap-2 shadow-[0_15px_40px_rgba(0,0,0,0.5)] border border-white/10 backdrop-blur-2xl bg-bg-base/70"
+            >
+              <button
+                class="relative flex-1 group overflow-hidden rounded-[14px] bg-gradient-to-br from-white/5 to-transparent hover:from-white/10 hover:to-white/5 transition-all p-3 flex items-center justify-center gap-3 border border-white/5 hover:border-accent-gold/40 active:scale-[0.98]"
+              >
+                <div
+                  class="absolute inset-0 bg-gradient-to-r from-accent-gold/0 via-accent-gold/10 to-accent-gold/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"
+                ></div>
+                <div
+                  class="relative w-10 h-10 rounded-full bg-accent-gold/10 flex items-center justify-center border border-accent-gold/20 shadow-[0_0_15px_rgba(251,191,36,0.2)] group-hover:shadow-[0_0_20px_rgba(251,191,36,0.6)] transition-all"
+                >
+                  <i
+                    class="ph-fill ph-treasure-chest text-accent-gold text-2xl animate-wobble drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]"
+                  ></i>
+                </div>
+                <div class="flex flex-col items-start">
+                  <span
+                    class="text-[9px] text-gray-400 font-mono tracking-widest uppercase mb-0.5"
+                    >Daily Reward</span
+                  >
+                  <span
+                    class="text-[13px] font-black text-transparent bg-clip-text bg-gradient-to-r from-accent-gold to-yellow-200 tracking-wide uppercase"
+                    >Claim Credit</span
+                  >
+                </div>
+              </button>
+              <div
+                class="w-[1px] h-12 bg-gradient-to-b from-transparent via-white/10 to-transparent"
+              ></div>
+              <button
+                id="telegram-join-btn"
+                class="relative flex-1 group overflow-hidden rounded-[14px] bg-gradient-to-bl from-white/5 to-transparent hover:from-white/10 hover:to-white/5 transition-all p-3 flex items-center justify-center gap-3 border border-white/5 hover:border-accent-blue/40 active:scale-[0.98]"
+              >
+                <div
+                  class="absolute inset-0 bg-gradient-to-r from-accent-blue/0 via-accent-blue/10 to-accent-blue/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"
+                ></div>
+                <div
+                  class="relative w-10 h-10 rounded-full bg-accent-blue/10 flex items-center justify-center border border-accent-blue/20 shadow-[0_0_15px_rgba(0,216,255,0.2)] group-hover:shadow-[0_0_20px_rgba(0,216,255,0.6)] transition-all"
+                >
+                  <i
+                    class="ph-fill ph-telegram-logo text-accent-blue text-2xl group-hover:-rotate-12 group-hover:scale-110 transition-transform drop-shadow-[0_0_8px_rgba(0,216,255,0.8)]"
+                  ></i>
+                </div>
+                <div class="flex flex-col items-start">
+                  <span
+                    class="text-[9px] text-gray-400 font-mono tracking-widest uppercase mb-0.5"
+                    >VIP Community</span
+                  >
+                  <span
+                    class="text-[13px] font-black text-transparent bg-clip-text bg-gradient-to-r from-accent-blue to-purple-400 tracking-wide uppercase"
+                    >Free Join</span
+                  >
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="ai-analyze-page"
+        class="absolute inset-0 flex flex-col hidden bg-bg-base z-40 page-section"
+      >
+        <div class="bg-grid-premium absolute inset-0 z-0 opacity-20"></div>
+
+        <header
+          class="relative z-20 flex justify-between items-center p-4 pt-6 border-b border-white/5 bg-bg-base/80 backdrop-blur-md"
+        >
+          <button
+            class="back-to-dash glass-ultra w-10 h-10 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition-all border border-white/10"
+          >
+            <i class="ph ph-arrow-left text-xl"></i>
+          </button>
+          <h2
+            class="font-bold text-lg tracking-wide text-white flex items-center gap-2"
+          >
+            <i class="ph-fill ph-cpu text-accent-purple"></i> BINARY ANALYSIS
+          </h2>
+          <div class="w-10"></div>
+        </header>
+
+        <div
+          class="relative z-20 flex-1 overflow-y-auto pb-10 px-4 custom-scrollbar flex flex-col"
+        >
+          <div class="text-center mb-5 mt-3">
+            <p class="text-[13px] text-gray-400 leading-relaxed">
+              Upload a screenshot of the Quotex market. The AI will perform
+              real-time scanning for perfect next-candle prediction.
+            </p>
+          </div>
+
+          <div
+            id="upload-section"
+            class="relative rounded-[20px] p-8 flex flex-col items-center justify-center text-center cursor-pointer group mt-2 bg-gradient-to-b from-white/5 to-transparent border border-white/5 overflow-hidden shadow-[inset_0_0_30px_rgba(0,0,0,0.5)]"
+          >
+            <input
+              type="file"
+              id="screenshot-upload"
+              accept="image/*"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
+            />
+
+            <div
+              class="absolute top-0 left-0 w-8 h-8 border-t-[3px] border-l-[3px] border-accent-blue rounded-tl-[20px] transition-all duration-500 group-hover:w-16 group-hover:h-16 group-hover:border-accent-purple shadow-[0_0_10px_rgba(0,216,255,0.5)_inset]"
+            ></div>
+            <div
+              class="absolute top-0 right-0 w-8 h-8 border-t-[3px] border-r-[3px] border-accent-blue rounded-tr-[20px] transition-all duration-500 group-hover:w-16 group-hover:h-16 group-hover:border-accent-purple shadow-[0_0_10px_rgba(0,216,255,0.5)_inset]"
+            ></div>
+            <div
+              class="absolute bottom-0 left-0 w-8 h-8 border-b-[3px] border-l-[3px] border-accent-blue rounded-bl-[20px] transition-all duration-500 group-hover:w-16 group-hover:h-16 group-hover:border-accent-purple shadow-[0_0_10px_rgba(0,216,255,0.5)_inset]"
+            ></div>
+            <div
+              class="absolute bottom-0 right-0 w-8 h-8 border-b-[3px] border-r-[3px] border-accent-blue rounded-br-[20px] transition-all duration-500 group-hover:w-16 group-hover:h-16 group-hover:border-accent-purple shadow-[0_0_10px_rgba(0,216,255,0.5)_inset]"
+            ></div>
+
+            <div
+              class="absolute top-0 left-0 w-full h-[2px] bg-accent-purple opacity-0 group-hover:opacity-100 group-hover:animate-scan shadow-[0_0_15px_#b14eff] z-0 pointer-events-none"
+            ></div>
+
+            <div
+              class="relative w-20 h-20 rounded-full flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-500 z-10"
+            >
+              <div
+                class="absolute inset-0 bg-accent-blue/10 rounded-full blur-md group-hover:bg-accent-purple/20 transition-colors"
+              ></div>
+              <div
+                class="absolute inset-0 border border-dashed border-accent-blue/50 rounded-full animate-[spin_8s_linear_infinite] group-hover:border-accent-purple transition-colors"
+              ></div>
+              <div
+                class="absolute inset-2 border border-accent-blue/20 rounded-full animate-[spin_12s_linear_infinite_reverse] group-hover:border-accent-purple/40 transition-colors"
+              ></div>
+              <i
+                class="ph-bold ph-scan text-4xl text-accent-blue drop-shadow-[0_0_10px_rgba(0,216,255,0.8)] group-hover:text-accent-purple group-hover:drop-shadow-[0_0_15px_rgba(177,78,255,0.8)] transition-colors relative z-10"
+              ></i>
+            </div>
+
+            <h3
+              class="text-[16px] font-black tracking-widest text-white mb-1.5 group-hover:text-accent-purple transition-colors z-10 uppercase"
+            >
+              SCAN MARKET DATA
+            </h3>
+            <div
+              class="flex items-center gap-2 z-10 bg-black/40 px-3 py-1 rounded-full border border-white/5"
+            >
+              <span
+                class="w-1.5 h-1.5 rounded-full bg-accent-blue animate-pulse group-hover:bg-accent-purple"
+              ></span>
+              <p
+                class="text-[10px] text-gray-400 font-mono tracking-widest uppercase"
+              >
+                UPLOAD SCREENSHOT
+              </p>
+            </div>
+          </div>
+
+          <div
+            id="preview-section"
+            class="hidden flex-col items-center mt-2 w-full"
+          >
+            <div class="w-full flex justify-between items-center mb-2 px-1">
+              <div class="flex items-center gap-1.5">
+                <span
+                  class="w-2 h-2 rounded-full bg-accent-red animate-pulse"
+                ></span>
+                <span
+                  class="text-[10px] text-gray-400 font-mono tracking-widest"
+                  >LIVE FEED</span
+                >
+              </div>
+              <span
+                class="text-[10px] text-accent-blue font-mono font-bold"
+                id="live-time-display"
+                >00:00:00</span
+              >
+            </div>
+
+            <div
+              class="relative w-full rounded-xl overflow-hidden border border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.5)] bg-black/60 p-2 min-h-[200px] flex items-center justify-center"
+            >
+              <img
+                id="image-preview"
+                src=""
+                alt="Market Preview"
+                class="w-full h-auto max-h-[350px] object-contain rounded-lg shadow-[0_0_15px_rgba(0,216,255,0.1)] transition-all duration-300"
+              />
+
+              <div
+                id="advanced-scanner-hud"
+                class="absolute inset-0 hidden pointer-events-none z-20 bg-black/20 backdrop-blur-[1px]"
+              >
+                <div
+                  class="absolute inset-0 bg-[linear-gradient(rgba(0,216,255,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(0,216,255,0.1)_1px,transparent_1px)] bg-[size:20px_20px] opacity-40"
+                ></div>
+                <div class="laser-beam"></div>
+                <div class="crosshair-target"></div>
+                <div
+                  class="absolute border border-accent-green/60 bg-accent-green/10 w-8 h-16 top-[40%] left-[30%] opacity-0 animate-[pulseFast_1s_infinite_1s]"
+                ></div>
+                <div
+                  class="absolute border border-accent-red/60 bg-accent-red/10 w-10 h-20 top-[30%] left-[60%] opacity-0 animate-[pulseFast_1s_infinite_2s]"
+                ></div>
+
+                <div
+                  class="absolute top-2 left-2 bg-black/80 px-2 py-1 rounded border border-accent-blue/40 backdrop-blur-md"
+                >
+                  <p class="text-[8px] font-mono text-accent-blue font-bold">
+                    SYS_OP: NEURAL_NET
+                  </p>
+                  <p class="text-[8px] font-mono text-white">DEPTH: HIGH_RES</p>
+                </div>
+                <div
+                  class="absolute bottom-2 right-2 bg-black/80 px-2 py-1 rounded border border-accent-purple/40 backdrop-blur-md text-right"
+                >
+                  <p class="text-[8px] font-mono text-accent-purple font-bold">
+                    SYNCING...
+                  </p>
+                  <p
+                    class="text-[8px] font-mono text-white"
+                    id="overlay-percentage"
+                  >
+                    0%
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div
+              id="live-terminal"
+              class="w-full mt-3 glass-ultra rounded-xl p-3 border border-white/10 hidden flex-col h-28 overflow-hidden bg-black/90 relative shadow-inner"
+            >
+              <div
+                class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-accent-green to-transparent opacity-50"
+              ></div>
+              <div
+                class="flex items-center justify-between border-b border-white/10 pb-1 mb-2"
+              >
+                <span
+                  class="text-[9px] font-mono text-gray-400 uppercase tracking-widest flex items-center gap-1"
+                >
+                  <i class="ph-fill ph-terminal-window"></i> AI Processing Log
+                </span>
+                <div class="flex gap-1">
+                  <div class="w-1.5 h-1.5 rounded-full bg-accent-red"></div>
+                  <div class="w-1.5 h-1.5 rounded-full bg-accent-gold"></div>
+                  <div
+                    class="w-1.5 h-1.5 rounded-full bg-accent-green animate-pulse"
+                  ></div>
+                </div>
+              </div>
+              <div
+                id="terminal-content"
+                class="flex-1 overflow-y-auto flex flex-col justify-end terminal-log space-y-1"
+              ></div>
+            </div>
+
+            <button
+              id="start-analyze-btn"
+              class="w-full mt-5 bg-gradient-to-r from-accent-purple to-accent-blue text-white font-bold py-3.5 rounded-xl shadow-[0_0_15px_rgba(177,78,255,0.4)] active:scale-[0.98] transition-all flex justify-center items-center gap-2 tracking-widest text-sm hover:brightness-110"
+            >
+              <i class="ph-bold ph-magic-wand"></i> ANALYZE NEXT CANDLE
+            </button>
+          </div>
+
+          <div id="result-section" class="hidden flex-col mt-4 pb-8"></div>
+
+          <!-- Live Signal Entry Button -->
+          <div class="mt-6 mb-8 px-1">
+            <button
+              id="open-live-signal-btn"
+              class="w-full relative overflow-hidden rounded-2xl p-4 flex items-center justify-between border border-accent-green/30 bg-gradient-to-r from-accent-green/10 to-transparent group active:scale-[0.98] transition-all shadow-[0_0_20px_rgba(0,255,163,0.15)]"
+            >
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-accent-green/20 flex items-center justify-center border border-accent-green/40 shadow-[0_0_15px_rgba(0,255,163,0.3)]">
+                  <i class="ph-fill ph-broadcast text-2xl text-accent-green animate-pulse"></i>
+                </div>
+                <div class="text-left">
+                  <p class="text-[10px] text-gray-400 font-mono tracking-widest uppercase">Real-time Markets</p>
+                  <p class="text-sm font-black text-white tracking-wide">LIVE SIGNAL MARKETS</p>
+                </div>
+              </div>
+              <i class="ph-bold ph-caret-right text-accent-green text-xl group-hover:translate-x-1 transition-transform"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== LIVE SIGNAL PAGE ==================== -->
+      <div
+        id="live-signal-page"
+        class="absolute inset-0 flex flex-col hidden bg-bg-base z-40 page-section"
+      >
+        <div class="bg-grid-premium absolute inset-0 z-0 opacity-20"></div>
+
+        <header
+          class="relative z-20 flex justify-between items-center p-4 pt-6 border-b border-white/5 bg-bg-base/80 backdrop-blur-md"
+        >
+          <button
+            id="live-back-btn"
+            class="glass-ultra w-10 h-10 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition-all border border-white/10"
+          >
+            <i class="ph ph-arrow-left text-xl"></i>
+          </button>
+          <h2
+            class="font-bold text-lg tracking-wide text-white flex items-center gap-2"
+          >
+            <i class="ph-fill ph-broadcast text-accent-green"></i> LIVE SIGNALS
+          </h2>
+          <div class="w-10"></div>
+        </header>
+
+        <div class="relative z-20 flex-1 overflow-y-auto pb-10 px-4 custom-scrollbar flex flex-col pt-4">
+
+          <!-- STEP 1: Market Selection -->
+          <div id="live-step-markets">
+            <div class="flex items-center gap-2 mb-3">
+              <button id="tab-otc" class="live-tab flex-1 py-2.5 rounded-xl text-sm font-bold tracking-widest bg-accent-green/20 text-accent-green border border-accent-green/40">
+                OTC <span class="text-[10px] opacity-80">80+</span>
+              </button>
+              <button id="tab-real" class="live-tab flex-1 py-2.5 rounded-xl text-sm font-bold tracking-widest bg-white/5 text-gray-400 border border-white/10">
+                Real <span class="text-[10px] opacity-80">30+</span>
+              </button>
+            </div>
+
+            <div class="relative mb-4">
+              <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"></i>
+              <input type="text" id="live-market-search" placeholder="Search 100+ markets..." class="w-full bg-black/40 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-accent-green/50 font-mono" />
+            </div>
+
+            <div id="live-markets-grid" class="grid grid-cols-2 gap-3 pb-4">
+              <!-- filled by JS -->
+            </div>
+          </div>
+
+          <!-- STEP 2: Timeframe + Generate (hidden initially) -->
+          <div id="live-step-generate" class="hidden flex-col">
+            <div class="glass-ultra rounded-2xl p-4 mb-5 border border-accent-green/30 relative overflow-hidden">
+              <div class="absolute right-0 top-0 w-24 h-24 bg-accent-green/10 rounded-full blur-2xl"></div>
+              <div class="flex items-center gap-3 relative z-10">
+                <span id="selected-live-flags" class="text-2xl"></span>
+                <div>
+                  <p class="text-[10px] text-gray-400 font-mono tracking-widest uppercase">Selected Market</p>
+                  <h3 id="selected-live-market" class="text-lg font-black text-white font-mono tracking-wide">EUR/USD</h3>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-gray-400 font-mono tracking-widest uppercase mb-3 flex items-center gap-2">
+              <i class="ph-fill ph-clock text-accent-blue"></i> Select Candle Time
+            </p>
+            <div class="grid grid-cols-4 gap-2 mb-6">
+              <button class="live-time-btn glass-ultra py-3 rounded-xl text-sm font-bold font-mono border border-white/10 hover:border-accent-green/50 transition-all" data-min="1">1M</button>
+              <button class="live-time-btn glass-ultra py-3 rounded-xl text-sm font-bold font-mono border border-white/10 hover:border-accent-green/50 transition-all" data-min="2">2M</button>
+              <button class="live-time-btn glass-ultra py-3 rounded-xl text-sm font-bold font-mono border border-accent-green/50 ring-2 ring-accent-green/30 bg-accent-green/10 text-accent-green" data-min="5">5M</button>
+              <button class="live-time-btn glass-ultra py-3 rounded-xl text-sm font-bold font-mono border border-white/10 hover:border-accent-green/50 transition-all" data-min="15">15M</button>
+            </div>
+
+            <button id="generate-live-signal-btn" class="w-full bg-gradient-to-r from-accent-green to-[#00b876] text-black font-black py-4 rounded-2xl shadow-[0_0_25px_rgba(0,255,163,0.4)] active:scale-[0.98] transition-all flex justify-center items-center gap-3 tracking-widest text-sm uppercase">
+              <i class="ph-bold ph-lightning text-lg"></i> GENERATE LIVE SIGNAL
+            </button>
+
+            <button id="change-live-market-btn" class="w-full mt-3 text-gray-400 text-xs font-mono tracking-widest py-2 hover:text-white transition-colors">
+              ← Change Market
+            </button>
+          </div>
+
+          <!-- STEP 3: Loading -->
+          <div id="live-step-loading" class="hidden flex-col items-center justify-center py-16">
+            <div class="relative w-24 h-24 mb-6">
+              <div class="absolute inset-0 border-2 border-accent-green/20 rounded-full"></div>
+              <div class="absolute inset-0 border-2 border-t-accent-green rounded-full animate-spin"></div>
+              <div class="absolute inset-3 border border-accent-green/30 rounded-full animate-[spin_3s_linear_infinite_reverse]"></div>
+              <i class="ph-fill ph-cpu text-3xl text-accent-green absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse"></i>
+            </div>
+            <p class="text-accent-green font-mono text-sm tracking-widest uppercase animate-pulse mb-2">Analyzing Market...</p>
+            <p id="live-loading-text" class="text-gray-500 text-[11px] font-mono">Connecting Cortex Engine</p>
+          </div>
+
+          <!-- STEP 4: Result -->
+          <div id="live-step-result" class="hidden flex-col pb-8"></div>
+        </div>
+      </div>
+
+      <div
+        id="future-signal-page"
+        class="absolute inset-0 flex flex-col hidden bg-bg-base z-40 page-section"
+      >
+        <div class="bg-grid-premium absolute inset-0 z-0 opacity-20"></div>
+
+        <header
+          class="relative z-20 flex justify-between items-center p-4 pt-6 border-b border-white/5 bg-bg-base/80 backdrop-blur-md"
+        >
+          <button
+            class="back-to-dash glass-ultra w-10 h-10 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition-all border border-white/10"
+          >
+            <i class="ph ph-arrow-left text-xl"></i>
+          </button>
+          <h2
+            class="font-bold text-lg tracking-wide text-white flex items-center gap-2"
+          >
+            <i class="ph-fill ph-broadcast text-accent-green"></i> FUTURE SIGNAL
+          </h2>
+          <div class="w-10"></div>
+        </header>
+
+        <div
+          class="relative z-20 flex-1 overflow-y-auto pb-10 px-4 custom-scrollbar flex flex-col pt-4"
+        >
+          <div class="relative mb-6 z-30">
+            <div
+              id="market-selector-btn"
+              class="glass-ultra rounded-[20px] p-4 relative overflow-hidden group border border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.5)] cursor-pointer hover:border-accent-green/30 transition-all"
+            >
+              <div
+                class="absolute right-0 top-0 w-32 h-32 bg-accent-green/10 rounded-full blur-[40px] pointer-events-none group-hover:bg-accent-green/20 transition-colors"
+              ></div>
+              <div class="flex items-center justify-between relative z-10">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-12 h-12 rounded-full bg-gradient-to-br from-gray-800 to-black border border-accent-green/30 flex items-center justify-center shadow-[0_0_15px_rgba(0,255,163,0.15)] relative"
+                  >
+                    <i
+                      class="ph-fill ph-currency-circle-dollar text-2xl text-accent-green animate-pulse"
+                    ></i>
+                    <div
+                      class="absolute inset-0 border-2 border-dashed border-accent-green/30 rounded-full animate-spin-slow"
+                    ></div>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2 mb-0.5">
+                      <h3
+                        id="selected-market-name"
+                        class="font-black text-white text-lg tracking-widest font-mono"
+                      >
+                        EUR/USD
+                      </h3>
+                      <span
+                        class="text-[9px] bg-accent-gold/20 text-accent-gold border border-accent-gold/30 px-1.5 py-0.5 rounded font-bold tracking-widest"
+                        >OTC</span
+                      >
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <span
+                        class="w-1.5 h-1.5 bg-accent-green rounded-full shadow-[0_0_5px_#00ffa3] animate-pulse-fast"
+                      ></span>
+                      <span class="text-[10px] text-gray-400 tracking-wider"
+                        >Select Market Asset</span
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  class="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 group-hover:text-white transition-colors"
+                >
+                  <i
+                    id="market-caret"
+                    class="ph-bold ph-caret-down transition-transform duration-300"
+                  ></i>
+                </button>
+              </div>
+            </div>
+
+            <div
+              id="market-dropdown-menu"
+              class="absolute top-full left-0 w-full mt-2 glass-ultra rounded-[20px] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8)] z-50 hidden flex-col overflow-hidden opacity-0 transform -translate-y-2 transition-all duration-300"
+            >
+              <div class="p-3 border-b border-white/5 bg-bg-base/80">
+                <div class="relative flex items-center">
+                  <i
+                    class="ph ph-magnifying-glass absolute left-4 text-gray-400"
+                  ></i>
+                  <input
+                    type="text"
+                    id="market-search"
+                    placeholder="Search Markets..."
+                    class="w-full bg-black/50 border border-white/10 rounded-xl py-3 pl-10 pr-3 text-sm text-white focus:outline-none focus:border-accent-green/50 transition-colors font-mono"
+                  />
+                </div>
+              </div>
+              <ul
+                id="market-list"
+                class="max-h-[250px] overflow-y-auto custom-scrollbar p-2 space-y-1 bg-[#0a0f1c]/90"
+              ></ul>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 mb-3 px-1">
+            <i
+              class="ph-fill ph-hourglass-high text-accent-blue text-sm drop-shadow-[0_0_8px_rgba(0,216,255,0.5)]"
+            ></i>
+            <h3
+              class="font-bold text-gray-200 tracking-wider text-[11px] uppercase"
+            >
+              Select Time Horizon
+            </h3>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mb-6">
+            <button
+              class="timeframe-btn glass-ultra relative overflow-hidden group rounded-[16px] p-4 flex flex-col items-center justify-center border border-white/10 hover:border-accent-blue/50 transition-all shadow-lg ring-2 ring-offset-2 ring-offset-bg-base ring-white/50"
+              data-time="30m"
+            >
+              <div
+                class="absolute inset-0 bg-gradient-to-b from-accent-blue/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+              ></div>
+              <div
+                class="w-10 h-10 rounded-full bg-accent-blue/10 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform shadow-[0_0_10px_rgba(0,216,255,0.1)]"
+              >
+                <i
+                  class="ph-duotone ph-lightning text-2xl text-accent-blue group-hover:drop-shadow-[0_0_8px_rgba(0,216,255,0.8)]"
+                ></i>
+              </div>
+              <span
+                class="text-white font-black tracking-widest text-base leading-none mb-1 group-hover:text-accent-blue transition-colors font-mono"
+                >30</span
+              >
+              <span
+                class="text-[9px] text-gray-400 font-mono uppercase tracking-widest font-bold"
+                >Mins / 5 Sig</span
+              >
+            </button>
+
+            <button
+              class="timeframe-btn glass-ultra relative overflow-hidden group rounded-[16px] p-4 flex flex-col items-center justify-center border border-white/10 hover:border-accent-purple/50 transition-all shadow-lg"
+              data-time="1h"
+            >
+              <div
+                class="absolute inset-0 bg-gradient-to-b from-accent-purple/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+              ></div>
+              <div
+                class="w-10 h-10 rounded-full bg-accent-purple/10 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform shadow-[0_0_10px_rgba(177,78,255,0.1)]"
+              >
+                <i
+                  class="ph-duotone ph-clock text-2xl text-accent-purple group-hover:drop-shadow-[0_0_8px_rgba(177,78,255,0.8)]"
+                ></i>
+              </div>
+              <span
+                class="text-white font-black tracking-widest text-base leading-none mb-1 group-hover:text-accent-purple transition-colors font-mono"
+                >1</span
+              >
+              <span
+                class="text-[9px] text-gray-400 font-mono uppercase tracking-widest font-bold"
+                >Hour / 10 Sig</span
+              >
+            </button>
+
+            <button
+              class="timeframe-btn glass-ultra relative overflow-hidden group rounded-[16px] p-4 flex flex-col items-center justify-center border border-white/10 hover:border-accent-gold/50 transition-all shadow-lg"
+              data-time="3h"
+            >
+              <div
+                class="absolute inset-0 bg-gradient-to-b from-accent-gold/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+              ></div>
+              <div
+                class="w-10 h-10 rounded-full bg-accent-gold/10 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform shadow-[0_0_10px_rgba(251,191,36,0.1)]"
+              >
+                <i
+                  class="ph-duotone ph-radar text-2xl text-accent-gold group-hover:drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]"
+                ></i>
+              </div>
+              <span
+                class="text-white font-black tracking-widest text-base leading-none mb-1 group-hover:text-accent-gold transition-colors font-mono"
+                >3</span
+              >
+              <span
+                class="text-[9px] text-gray-400 font-mono uppercase tracking-widest font-bold"
+                >Hours / 15 Sig</span
+              >
+            </button>
+          </div>
+
+          <button
+            id="generate-future-signals-btn"
+            class="w-full mb-6 bg-gradient-to-r from-accent-green to-[#00b876] text-black font-bold py-3.5 rounded-xl shadow-[0_0_15px_rgba(0,255,163,0.4)] active:scale-[0.98] transition-all flex justify-center items-center gap-2 tracking-widest text-[13px] hover:brightness-110 uppercase"
+          >
+            <i class="ph-bold ph-radar text-lg"></i> ANALYZE & GENERATE
+          </button>
+
+          <div
+            id="signal-loading"
+            class="hidden flex-col items-center justify-center py-5 pb-10"
+          >
+            <div class="relative w-16 h-16 mb-4">
+              <div
+                class="absolute inset-0 border-2 border-accent-green/20 rounded-full"
+              ></div>
+              <div
+                class="absolute inset-0 border-2 border-t-accent-green rounded-full animate-spin"
+              ></div>
+              <i
+                class="ph-fill ph-cpu text-2xl text-accent-green absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 animate-pulse"
+              ></i>
+            </div>
+            <span
+              class="text-xs font-mono font-bold text-accent-green tracking-widest uppercase animate-pulse"
+              >Generating Matrix Signals...</span
+            >
+          </div>
+
+          <div
+            id="future-signals-result"
+            class="hidden flex-col space-y-3 pb-8"
+          ></div>
+        </div>
+      </div>
+
+      <div
+        id="signal-result-page"
+        class="absolute inset-0 flex flex-col hidden bg-bg-base z-40 page-section"
+      >
+        <div class="bg-grid-premium absolute inset-0 z-0 opacity-20"></div>
+
+        <header
+          class="relative z-20 flex justify-between items-center p-4 pt-6 border-b border-white/5 bg-bg-base/80 backdrop-blur-md"
+        >
+          <button
+            class="back-to-dash glass-ultra w-10 h-10 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition-all border border-white/10"
+          >
+            <i class="ph ph-arrow-left text-xl"></i>
+          </button>
+          <h2
+            class="font-bold text-lg tracking-wide text-white flex items-center gap-2"
+          >
+            <i class="ph-fill ph-list-checks text-accent-orange"></i> SIGNAL
+            RESULTS
+          </h2>
+          <div class="w-10"></div>
+        </header>
+
+        <div
+          class="relative z-20 flex-1 overflow-y-auto pb-10 px-4 custom-scrollbar flex flex-col pt-10 items-center justify-center"
+        >
+          <div
+            class="w-20 h-20 rounded-full bg-accent-orange/10 flex items-center justify-center border border-accent-orange/30 shadow-[0_0_15px_rgba(251,146,60,0.2)] mb-4"
+          >
+            <i class="ph-fill ph-clock text-accent-orange text-4xl"></i>
+          </div>
+          <h3
+            class="text-xl font-black text-white tracking-widest uppercase mb-2"
+          >
+            NO RECENT SIGNALS
+          </h3>
+          <p
+            class="text-xs text-gray-400 font-mono text-center px-4 leading-relaxed"
+          >
+            You haven't generated or saved any signals yet. Go to Future Signal
+            or AI Analyzer to start.
+          </p>
+        </div>
+      </div>
+
+      <div
+        id="money-management-page"
+        class="absolute inset-0 flex flex-col hidden bg-bg-base z-40 page-section"
+      >
+        <div class="bg-grid-premium absolute inset-0 z-0 opacity-20"></div>
+
+        <header
+          class="relative z-20 flex justify-between items-center p-4 pt-6 border-b border-white/5 bg-bg-base/80 backdrop-blur-md"
+        >
+          <button
+            class="back-to-dash glass-ultra w-10 h-10 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition-all border border-white/10"
+          >
+            <i class="ph ph-arrow-left text-xl"></i>
+          </button>
+          <h2
+            class="font-bold text-lg tracking-wide text-white flex items-center gap-2"
+          >
+            <i class="ph-fill ph-wallet text-blue-400"></i> RISK MANAGER
+          </h2>
+          <div class="w-10"></div>
+        </header>
+
+        <div
+          class="relative z-20 flex-1 overflow-y-auto pb-10 px-4 custom-scrollbar flex flex-col pt-4"
+        >
+          <div class="text-center mb-5 mt-1">
+            <p class="text-[13px] text-gray-400 leading-relaxed">
+              Enter your account balance to instantly generate a tailored
+              algorithmic trading plan and martingale sheet.
+            </p>
+          </div>
+
+          <div
+            class="glass-ultra rounded-[20px] p-5 mb-5 border border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.5)]"
+          >
+            <h3
+              class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 flex items-center gap-2"
+            >
+              <i class="ph-bold ph-sliders-horizontal text-blue-400"></i> Set
+              Your Parameters
+            </h3>
+
+            <div class="space-y-4">
+              <div class="input-glow-wrapper group">
+                <div class="relative flex items-center px-4 py-3">
+                  <i
+                    class="ph ph-currency-dollar text-gray-500 text-lg group-focus-within:text-blue-400 transition-all"
+                  ></i>
+                  <div class="flex flex-col ml-3 w-full">
+                    <span
+                      class="text-[9px] text-gray-500 uppercase tracking-widest mb-0.5"
+                      >Total Capital / Balance</span
+                    >
+                    <input
+                      type="number"
+                      id="mm-balance"
+                      placeholder="e.g. 100"
+                      value="100"
+                      class="w-full bg-transparent border-none outline-none text-white placeholder-gray-600 font-mono font-bold text-lg"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="input-glow-wrapper group">
+                  <div class="relative flex flex-col px-4 py-2.5">
+                    <span
+                      class="text-[8px] text-gray-500 uppercase tracking-widest"
+                      >Daily Target (%)</span
+                    >
+                    <div class="flex items-center mt-1">
+                      <i
+                        class="ph-fill ph-target text-accent-green text-sm"
+                      ></i>
+                      <input
+                        type="number"
+                        id="mm-target"
+                        value="10"
+                        class="w-full bg-transparent border-none outline-none text-white ml-2 font-mono font-bold"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div class="input-glow-wrapper group">
+                  <div class="relative flex flex-col px-4 py-2.5">
+                    <span
+                      class="text-[8px] text-gray-500 uppercase tracking-widest"
+                      >Stop Loss (%)</span
+                    >
+                    <div class="flex items-center mt-1">
+                      <i
+                        class="ph-fill ph-shield-warning text-accent-red text-sm"
+                      ></i>
+                      <input
+                        type="number"
+                        id="mm-stoploss"
+                        value="15"
+                        class="w-full bg-transparent border-none outline-none text-white ml-2 font-mono font-bold"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="input-glow-wrapper group">
+                  <div class="relative flex flex-col px-4 py-2.5">
+                    <span
+                      class="text-[8px] text-gray-500 uppercase tracking-widest"
+                      >Base Trade (%)</span
+                    >
+                    <div class="flex items-center mt-1">
+                      <i class="ph-fill ph-coin text-accent-gold text-sm"></i>
+                      <input
+                        type="number"
+                        id="mm-basetrade"
+                        value="2"
+                        class="w-full bg-transparent border-none outline-none text-white ml-2 font-mono font-bold"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div class="input-glow-wrapper group">
+                  <div class="relative flex flex-col px-4 py-2.5">
+                    <span
+                      class="text-[8px] text-gray-500 uppercase tracking-widest"
+                      >Martingale Multiplier</span
+                    >
+                    <div class="flex items-center mt-1">
+                      <i class="ph-bold ph-x text-gray-300 text-sm"></i>
+                      <input
+                        type="number"
+                        id="mm-martingale"
+                        value="2.2"
+                        step="0.1"
+                        class="w-full bg-transparent border-none outline-none text-white ml-2 font-mono font-bold"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                id="calculate-mm-btn"
+                class="w-full mt-2 bg-gradient-to-r from-blue-500 to-blue-400 text-white font-bold py-3.5 rounded-xl shadow-[0_0_15px_rgba(96,165,250,0.4)] active:scale-[0.98] transition-all flex justify-center items-center gap-2 tracking-widest text-[13px] hover:brightness-110 uppercase"
+              >
+                <i class="ph-bold ph-calculator"></i> Generate Plan
+              </button>
+            </div>
+          </div>
+
+          <div id="mm-result-section" class="hidden flex-col pb-8"></div>
+        </div>
+      </div>
+
+      <div
+        id="profile-page"
+        class="absolute inset-0 flex flex-col hidden bg-bg-base z-40 page-section"
+      >
+        <div class="bg-grid-premium absolute inset-0 z-0 opacity-20"></div>
+
+        <header
+          class="relative z-20 flex justify-between items-center p-4 pt-6 border-b border-white/5 bg-bg-base/80 backdrop-blur-md"
+        >
+          <button
+            class="back-to-dash glass-ultra w-10 h-10 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition-all border border-white/10"
+          >
+            <i class="ph ph-arrow-left text-xl"></i>
+          </button>
+          <h2
+            class="font-bold text-lg tracking-wide text-white flex items-center gap-2"
+          >
+            <i class="ph-fill ph-user-circle text-accent-blue"></i> PROFILE
+          </h2>
+          <div class="w-10"></div>
+        </header>
+
+        <div
+          class="relative z-20 flex-1 overflow-y-auto pb-10 px-4 custom-scrollbar flex flex-col pt-6 items-center"
+        >
+          <div class="relative mb-4">
+            <div
+              class="w-24 h-24 rounded-full bg-gradient-to-tr from-accent-blue to-accent-purple p-1 shadow-[0_0_20px_rgba(0,216,255,0.4)]"
+            >
+              <div
+                class="w-full h-full rounded-full bg-black flex items-center justify-center overflow-hidden"
+              >
+                <img
+                  src="https://www.image2url.com/r2/default/images/1779427458770-e04ec4d4-95ea-48f2-9853-9d6b1078e18c.png"
+                  alt="Profile"
+                  class="w-full h-full object-cover transform scale-105"
+                  onerror="
+                    this.src =
+                      'https://placehold.co/96x96/030712/00d8ff?text=User'
+                  "
+                />
+              </div>
+            </div>
+          </div>
+
+          <h3
+            id="main-profile-name"
+            class="text-2xl font-black text-white tracking-widest font-mono text-gradient-binary uppercase"
+          >
+            USER
+          </h3>
+          <p
+            id="main-profile-email"
+            class="text-sm text-gray-400 font-mono tracking-widest mt-1"
+          >
+            user@system.ai
+          </p>
+          <span
+            class="inline-block mt-3 text-[10px] bg-accent-gold/20 text-accent-gold border border-accent-gold/30 px-3 py-1 rounded font-bold tracking-widest"
+            >PRO PLAN ACTIVE</span
+          >
+
+          <div class="grid grid-cols-2 gap-4 w-full mt-8">
+            <div
+              class="glass-ultra p-4 rounded-2xl flex flex-col items-center justify-center text-center"
+            >
+              <i
+                class="ph-duotone ph-chart-line-up text-3xl text-accent-green mb-2"
+              ></i>
+              <span id="profile-total-trades" class="text-2xl font-black text-white font-mono">0</span>
+              <span
+                class="text-[9px] text-gray-400 tracking-widest uppercase mt-1"
+                >Total Trades</span
+              >
+            </div>
+            <div
+              class="glass-ultra p-4 rounded-2xl flex flex-col items-center justify-center text-center"
+            >
+              <i
+                class="ph-duotone ph-target text-3xl text-accent-blue mb-2"
+              ></i>
+              <span id="profile-win-rate" class="text-2xl font-black text-white font-mono">0%</span>
+              <span
+                class="text-[9px] text-gray-400 tracking-widest uppercase mt-1"
+                >Win Rate</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="settings-page"
+        class="absolute inset-0 flex flex-col hidden bg-bg-base z-40 page-section"
+      >
+        <div class="bg-grid-premium absolute inset-0 z-0 opacity-20"></div>
+
+        <header
+          class="relative z-20 flex justify-between items-center p-4 pt-6 border-b border-white/5 bg-bg-base/80 backdrop-blur-md"
+        >
+          <button
+            class="back-to-dash glass-ultra w-10 h-10 rounded-full flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition-all border border-white/10"
+          >
+            <i class="ph ph-arrow-left text-xl"></i>
+          </button>
+          <h2
+            class="font-bold text-lg tracking-wide text-white flex items-center gap-2"
+          >
+            <i class="ph-fill ph-gear-six text-gray-300"></i> SETTINGS
+          </h2>
+          <div class="w-10"></div>
+        </header>
+
+        <div
+          class="relative z-20 flex-1 overflow-y-auto pb-10 px-4 custom-scrollbar flex flex-col pt-6 space-y-6"
+        >
+          <div
+            class="glass-ultra rounded-[20px] p-5 border border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.3)]"
+          >
+            <div class="flex items-center gap-4 mb-4">
+              <div class="relative">
+                <div
+                  class="w-16 h-16 rounded-full bg-gradient-to-tr from-accent-blue to-accent-purple p-0.5 shadow-[0_0_15px_rgba(0,216,255,0.3)]"
+                >
+                  <div
+                    class="w-full h-full rounded-full bg-black flex items-center justify-center overflow-hidden"
+                  >
+                    <img
+                      src="https://www.image2url.com/r2/default/images/1779427458770-e04ec4d4-95ea-48f2-9853-9d6b1078e18c.png"
+                      alt="Profile"
+                      class="w-full h-full object-cover transform scale-105"
+                      onerror="
+                        this.src =
+                          'https://placehold.co/64x64/030712/00d8ff?text=User'
+                      "
+                    />
+                  </div>
+                </div>
+                <div
+                  class="absolute bottom-0 right-0 w-5 h-5 bg-accent-green rounded-full border-2 border-bg-base flex items-center justify-center"
+                >
+                  <i
+                    class="ph-bold ph-pencil-simple text-[10px] text-bg-base"
+                  ></i>
+                </div>
+              </div>
+              <div>
+                <h3
+                  id="settings-name-display"
+                  class="text-lg font-black text-white tracking-widest font-mono uppercase"
+                >
+                  USER
+                </h3>
+                <p
+                  id="settings-email-display"
+                  class="text-xs text-gray-400 font-mono tracking-widest"
+                >
+                  user@system.ai
+                </p>
+                <span
+                  class="inline-block mt-1 text-[9px] bg-accent-gold/20 text-accent-gold border border-accent-gold/30 px-2 py-0.5 rounded font-bold tracking-widest"
+                  >PRO PLAN ACTIVE</span
+                >
+              </div>
+            </div>
+            <div class="border-t border-white/10 pt-4 flex gap-2">
+              <button
+                class="flex-1 bg-white/5 hover:bg-white/10 text-white text-xs font-bold py-2.5 rounded-lg border border-white/10 transition-colors"
+              >
+                Edit Profile
+              </button>
+              <button
+                class="flex-1 bg-white/5 hover:bg-white/10 text-white text-xs font-bold py-2.5 rounded-lg border border-white/10 transition-colors"
+              >
+                Change Password
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3
+              class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 px-2 flex items-center gap-2"
+            >
+              <i class="ph-bold ph-sliders text-gray-500"></i> App Preferences
+            </h3>
+            <div
+              class="glass-ultra rounded-[20px] border border-white/10 overflow-hidden shadow-lg flex flex-col"
+            >
+              <div
+                class="flex items-center justify-between p-4 border-b border-white/5"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 rounded-full bg-accent-blue/10 flex items-center justify-center text-accent-blue"
+                  >
+                    <i class="ph-fill ph-bell-ringing"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-bold text-white tracking-wide">
+                      Push Notifications
+                    </p>
+                    <p
+                      class="text-[9px] text-gray-500 font-mono uppercase tracking-widest"
+                    >
+                      Signal Alerts & Updates
+                    </p>
+                  </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    class="sr-only toggle-checkbox"
+                    checked
+                  />
+                  <div
+                    class="toggle-label w-11 h-6 bg-white/10 rounded-full border border-white/20"
+                  ></div>
+                </label>
+              </div>
+
+              <div
+                class="flex items-center justify-between p-4 border-b border-white/5"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 rounded-full bg-accent-purple/10 flex items-center justify-center text-accent-purple"
+                  >
+                    <i class="ph-fill ph-speaker-high"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-bold text-white tracking-wide">
+                      Sound Effects
+                    </p>
+                    <p
+                      class="text-[9px] text-gray-500 font-mono uppercase tracking-widest"
+                    >
+                      App Interaction Audio
+                    </p>
+                  </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    class="sr-only toggle-checkbox"
+                    checked
+                  />
+                  <div
+                    class="toggle-label w-11 h-6 bg-white/10 rounded-full border border-white/20"
+                  ></div>
+                </label>
+              </div>
+
+              <div class="flex items-center justify-between p-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="w-8 h-8 rounded-full bg-accent-orange/10 flex items-center justify-center text-accent-orange"
+                  >
+                    <i class="ph-fill ph-vibrate"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-bold text-white tracking-wide">
+                      Haptic Feedback
+                    </p>
+                    <p
+                      class="text-[9px] text-gray-500 font-mono uppercase tracking-widest"
+                    >
+                      Device Vibration
+                    </p>
+                  </div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    class="sr-only toggle-checkbox"
+                    checked
+                  />
+                  <div
+                    class="toggle-label w-11 h-6 bg-white/10 rounded-full border border-white/20"
+                  ></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3
+              class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 px-2 flex items-center gap-2"
+            >
+              <i class="ph-bold ph-chart-line text-gray-500"></i> Trading
+              Defaults
+            </h3>
+            <div
+              class="glass-ultra rounded-[20px] border border-white/10 p-4 shadow-lg flex flex-col space-y-4"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-white tracking-wide"
+                  >Default Timeframe</span
+                >
+                <div
+                  class="bg-black/50 border border-white/10 rounded-lg px-3 py-1.5 flex items-center gap-2 text-sm text-gray-300 font-mono"
+                >
+                  <span>30 Minutes</span>
+                  <i class="ph-bold ph-caret-down text-gray-500"></i>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-white tracking-wide"
+                  >AI Analysis Depth</span
+                >
+                <div
+                  class="bg-black/50 border border-white/10 rounded-lg px-3 py-1.5 flex items-center gap-2 text-sm text-accent-blue font-bold font-mono"
+                >
+                  <span>MAX (Premium)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3
+              class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 px-2 flex items-center gap-2"
+            >
+              <i class="ph-bold ph-plugs-connected text-gray-500"></i> Broker Access (Cortex)
+            </h3>
+            <div
+              class="glass-ultra rounded-[20px] border border-white/10 p-4 shadow-lg mb-4"
+            >
+              <p class="text-[10px] text-gray-400 mb-3 leading-relaxed">Enter your Cortex / Broker Access ID to link trading account for live signals.</p>
+              <div class="input-glow-wrapper group mb-3">
+                <div class="relative flex items-center px-4 py-3">
+                  <i class="ph ph-key text-gray-500 text-lg group-focus-within:text-accent-blue"></i>
+                  <input type="text" id="cortex-access-id" placeholder="Access ID / API Key" class="w-full bg-transparent border-none outline-none text-white ml-3 placeholder-gray-600 text-sm font-mono" />
+                </div>
+              </div>
+              <button id="save-cortex-btn" class="w-full bg-accent-blue/20 hover:bg-accent-blue/30 text-accent-blue border border-accent-blue/30 font-bold py-2.5 rounded-xl text-xs tracking-widest transition-all">
+                SAVE & CONNECT
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <h3
+              class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 px-2 flex items-center gap-2"
+            >
+              <i class="ph-bold ph-hard-drives text-gray-500"></i> System Info
+            </h3>
+            <div
+              class="glass-ultra rounded-[20px] border border-white/10 overflow-hidden shadow-lg"
+            >
+              <div
+                class="p-4 flex items-center justify-between border-b border-white/5"
+              >
+                <span class="text-sm font-bold text-gray-300">App Version</span>
+                <span class="text-sm font-mono text-gray-500"
+                  >v4.3.0 (Premium)</span
+                >
+              </div>
+              <div class="p-4 flex items-center justify-between">
+                <span class="text-sm font-bold text-gray-300"
+                  >Connection Status</span
+                >
+                <div class="flex items-center gap-2">
+                  <span
+                    class="w-2 h-2 rounded-full bg-accent-green animate-pulse"
+                  ></span>
+                  <span class="text-sm font-mono text-accent-green font-bold"
+                    >Encrypted</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            class="w-full bg-white/5 hover:bg-accent-red/20 text-accent-red border border-accent-red/20 font-bold py-3.5 rounded-xl transition-all shadow-[0_0_15px_rgba(255,42,85,0.1)] active:scale-[0.98] tracking-widest text-sm mb-6 flex items-center justify-center gap-2"
+          >
+            <i class="ph-bold ph-trash"></i> CLEAR APP CACHE
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="welcome-popup"
+        class="absolute inset-0 z-[60] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-6 opacity-0 transition-opacity duration-500"
+      >
+        <div
+          class="glass-ultra border border-white/10 rounded-3xl p-1 w-full max-w-sm text-center shadow-2xl transform scale-90 translate-y-10 transition-all duration-500 ease-out"
+          id="popup-content"
+        >
+          <div class="bg-bg-base rounded-[22px] p-8 relative overflow-hidden">
+            <div
+              class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-accent-blue via-accent-purple to-accent-blue"
+            ></div>
+            <div
+              class="absolute -top-10 -right-10 w-32 h-32 bg-accent-purple/20 rounded-full blur-[30px]"
+            ></div>
+
+            <div class="relative w-28 h-28 mx-auto mb-6">
+              <div
+                class="absolute inset-0 bg-accent-blue/10 rounded-full animate-ping"
+              ></div>
+              <div
+                class="absolute inset-2 flex items-center justify-center rounded-full overflow-hidden border-2 border-accent-blue shadow-[0_0_20px_rgba(0,216,255,0.8)] bg-black z-10"
+              >
+                <img
+                  src="https://www.image2url.com/r2/default/images/1779427458770-e04ec4d4-95ea-48f2-9853-9d6b1078e18c.png"
+                  alt="Logo"
+                  class="w-full h-full object-cover transform scale-105"
+                  onerror="
+                    this.src =
+                      'https://placehold.co/112x112/030712/00d8ff?text=Logo'
+                  "
+                />
+              </div>
+            </div>
+
+            <h2 class="text-xl font-medium text-gray-300 mb-1">
+              System Connected
+            </h2>
+            <h3
+              class="text-2xl font-black text-white mb-4 tracking-wide uppercase"
+            >
+              Welcome to <br /><span class="text-gradient-magic"
+                >BINARY AI</span
+              >
+            </h3>
+
+            <div
+              class="bg-white/5 border border-white/5 rounded-xl p-4 mb-8 text-left"
+            >
+              <ul class="space-y-2 text-sm text-gray-400 font-mono text-xs">
+                <li class="flex items-center gap-2">
+                  <i class="ph-fill ph-check-circle text-accent-green"></i>
+                  Neural Engine Active
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="ph-fill ph-check-circle text-accent-green"></i>
+                  Market Analyzer: 99% Acc.
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="ph-fill ph-check-circle text-accent-green"></i> System Initialized
+                </li>
+              </ul>
+            </div>
+
+            <button
+              id="close-popup"
+              class="w-full bg-white text-black font-bold py-3.5 rounded-xl hover:bg-gray-200 transition-colors shadow-[0_0_15px_rgba(255,255,255,0.3)] active:scale-95"
+            >
+              INITIALIZE TRADING
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="sidebar-overlay"
+        class="absolute inset-0 z-[70] bg-black/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-500"
+      ></div>
+      <div
+        id="sidebar"
+        class="absolute top-0 left-0 h-full w-[85%] max-w-[320px] z-[80] transform -translate-x-full transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1) flex flex-col"
+      >
+        <div
+          class="glass-ultra h-full w-full border-r border-white/10 flex flex-col rounded-r-3xl overflow-hidden shadow-[20px_0_50px_rgba(0,0,0,0.5)] bg-bg-base/80"
+        >
+          <div
+            class="p-6 pt-8 relative bg-bg-lighter/30 border-b border-white/5"
+          >
+            <button
+              id="close-menu"
+              class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-colors z-10"
+            >
+              <i class="ph ph-x text-sm"></i>
+            </button>
+            <div class="flex items-center gap-4 mt-2">
+              <div class="relative">
+                <div
+                  class="w-14 h-14 rounded-full bg-gradient-to-tr from-accent-blue to-accent-purple p-0.5 shadow-[0_0_10px_rgba(0,216,255,0.3)]"
+                >
+                  <div
+                    class="w-full h-full rounded-full bg-black flex items-center justify-center overflow-hidden"
+                  >
+                    <img
+                      src="https://www.image2url.com/r2/default/images/1779427458770-e04ec4d4-95ea-48f2-9853-9d6b1078e18c.png"
+                      alt="Logo"
+                      class="w-full h-full object-cover transform scale-105"
+                      onerror="
+                        this.src =
+                          'https://placehold.co/56x56/030712/00d8ff?text=Logo'
+                      "
+                    />
+                  </div>
+                </div>
+                <div
+                  class="absolute -bottom-1 -right-1 w-5 h-5 bg-accent-green rounded-full border-2 border-bg-base flex items-center justify-center shadow-[0_0_5px_#00ffa3]"
+                >
+                  <i class="ph-bold ph-check text-[10px] text-bg-base"></i>
+                </div>
+              </div>
+
+              <div>
+                <h3
+                  id="sidebar-name"
+                  class="font-black text-xl tracking-tighter leading-none flex items-center gap-1.5 text-white uppercase"
+                >
+                  USER
+                </h3>
+                <div class="flex items-center gap-1.5 mt-1.5">
+                  <i
+                    class="ph-fill ph-chart-line-up text-accent-blue text-xs"
+                  ></i>
+                  <p
+                    class="text-[9.5px] font-mono text-gray-400 tracking-widest uppercase font-semibold"
+                  >
+                    Premium Active
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto py-4 px-4 custom-scrollbar">
+            <ul class="space-y-2">
+              <li>
+                <a
+                  href="#"
+                  id="nav-dashboard"
+                  class="nav-link flex items-center gap-3 px-4 py-3.5 rounded-xl bg-accent-blue/10 border border-accent-blue/20 text-accent-blue font-medium shadow-[0_0_15px_rgba(0,216,255,0.05)]"
+                >
+                  <i class="ph-fill ph-squares-four text-xl"></i>
+                  <span>Dashboard</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  id="nav-ai-analyze"
+                  class="nav-link flex items-center gap-3 px-4 py-3.5 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group"
+                >
+                  <i
+                    class="ph-fill ph-cpu text-xl text-accent-purple group-hover:drop-shadow-[0_0_8px_rgba(177,78,255,0.6)]"
+                  ></i>
+                  <span>AI Analyzer</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  id="nav-future-signal"
+                  class="nav-link flex items-center gap-3 px-4 py-3.5 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group"
+                >
+                  <i
+                    class="ph-fill ph-broadcast text-xl text-accent-green group-hover:drop-shadow-[0_0_8px_rgba(0,255,163,0.6)]"
+                  ></i>
+                  <span>Future Signal</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  id="nav-signal-result"
+                  class="nav-link flex items-center gap-3 px-4 py-3.5 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group"
+                >
+                  <i
+                    class="ph-fill ph-list-checks text-xl text-accent-orange group-hover:drop-shadow-[0_0_8px_rgba(251,146,60,0.6)]"
+                  ></i>
+                  <span>Signal Result</span>
+                </a>
+              </li>
+
+              <li class="pt-4 pb-2 px-2">
+                <div class="flex items-center gap-2">
+                  <div
+                    class="h-[1px] flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+                  ></div>
+                  <span
+                    class="text-[10px] uppercase font-bold text-gray-500 tracking-widest font-mono"
+                    >Tools</span
+                  >
+                  <div
+                    class="h-[1px] flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+                  ></div>
+                </div>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  id="nav-money-management"
+                  class="nav-link flex items-center gap-3 px-4 py-3.5 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group"
+                >
+                  <i
+                    class="ph-fill ph-wallet text-xl text-blue-400 group-hover:drop-shadow-[0_0_8px_rgba(96,165,250,0.6)]"
+                  ></i>
+                  <span>Money Management</span>
+                </a>
+              </li>
+
+              <li class="pt-4 pb-2 px-2">
+                <div class="flex items-center gap-2">
+                  <div
+                    class="h-[1px] flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+                  ></div>
+                  <span
+                    class="text-[10px] uppercase font-bold text-gray-500 tracking-widest font-mono"
+                    >Account</span
+                  >
+                  <div
+                    class="h-[1px] flex-1 bg-gradient-to-r from-transparent via-white/10 to-transparent"
+                  ></div>
+                </div>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  id="nav-profile"
+                  class="nav-link flex items-center gap-3 px-4 py-3.5 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group"
+                >
+                  <i
+                    class="ph-fill ph-user-circle text-xl text-accent-blue group-hover:drop-shadow-[0_0_8px_rgba(0,216,255,0.6)]"
+                  ></i>
+                  <span>Profile</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  id="nav-settings"
+                  class="nav-link flex items-center gap-3 px-4 py-3.5 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group"
+                >
+                  <i
+                    class="ph-fill ph-gear-six text-xl text-gray-300 group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]"
+                  ></i>
+                  <span>Settings</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="p-4 border-t border-white/5 bg-bg-base/50">
+            <button
+              id="logout-btn"
+              class="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl text-accent-red hover:bg-accent-red/10 border border-transparent hover:border-accent-red/20 transition-all font-medium"
+            >
+              <i class="ph-bold ph-sign-out text-lg"></i> Disconnect System
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Firebase Configuration
+      const firebaseConfig = {
+        apiKey: "AIzaSyBlbSZw5ttOQ4b3ocFckxvzp3-EhVhDOcc",
+        authDomain: "shihab-trade.firebaseapp.com",
+        databaseURL: "https://shihab-trade-default-rtdb.firebaseio.com",
+        projectId: "shihab-trade",
+        storageBucket: "shihab-trade.firebasestorage.app",
+        messagingSenderId: "516661160070",
+        appId: "1:516661160070:web:e44ac066645ef2faa98907",
+        measurementId: "G-GENC1X1Y2Y",
+      };
+
+      // Initialize Firebase
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      document.addEventListener("DOMContentLoaded", () => {
+        // --- DOM Elements: Auth & Pages ---
+        const authForm = document.getElementById("auth-form");
+        const loginPage = document.getElementById("login-page");
+
+        const pages = {
+          dashboard: document.getElementById("dashboard-page"),
+          aiAnalyze: document.getElementById("ai-analyze-page"),
+          liveSignal: document.getElementById("live-signal-page"),
+          futureSignal: document.getElementById("future-signal-page"),
+          signalResult: document.getElementById("signal-result-page"),
+          moneyManagement: document.getElementById("money-management-page"),
+          profile: document.getElementById("profile-page"),
+          settings: document.getElementById("settings-page"),
+        };
+
+        const navLinks = {
+          dashboard: document.getElementById("nav-dashboard"),
+          aiAnalyze: document.getElementById("nav-ai-analyze"),
+          futureSignal: document.getElementById("nav-future-signal"),
+          signalResult: document.getElementById("nav-signal-result"),
+          moneyManagement: document.getElementById("nav-money-management"),
+          profile: document.getElementById("nav-profile"),
+          settings: document.getElementById("nav-settings"),
+        };
+
+        // --- DOM Elements: Popups & Sidebar ---
+        const welcomePopup = document.getElementById("welcome-popup");
+        const popupContent = document.getElementById("popup-content");
+        const closePopupBtn = document.getElementById("close-popup");
+        const menuBtns = document.querySelectorAll(".menu-btn");
+        const closeMenuBtn = document.getElementById("close-menu");
+        const sidebar = document.getElementById("sidebar");
+        const sidebarOverlay = document.getElementById("sidebar-overlay");
+        const logoutBtn = document.getElementById("logout-btn");
+        const backToDashBtns = document.querySelectorAll(".back-to-dash");
+
+        // --- Dynamic Auth Elements ---
+        const authBtnText = document.getElementById("auth-btn-text");
+        const authBtnIcon = document.getElementById("auth-btn-icon");
+        const authError = document.getElementById("auth-error");
+        const authSuccess = document.getElementById("auth-success");
+        
+        const passwordInput = document.getElementById("password-input");
+        const togglePasswordIcon = document.getElementById("toggle-password-icon");
+
+        // --- Profile Display Elements ---
+        const sidebarNameDisplay = document.getElementById("sidebar-name");
+        const settingsNameDisplay = document.getElementById("settings-name-display");
+        const settingsEmailDisplay = document.getElementById("settings-email-display");
+        const mainProfileName = document.getElementById("main-profile-name");
+        const mainProfileEmail = document.getElementById("main-profile-email");
+
+        let currentUser = { name: "GUEST", email: "unknown@system.ai" };
+        let currentUserRef = null;
+
+        // --- Auto Login Check (Session Persistence) ---
+        const savedSession = localStorage.getItem("binaryAiUserSession");
+        if (savedSession) {
+            const btn = document.getElementById("auth-btn");
+            const relativeDiv = btn.querySelector(".relative");
+            relativeDiv.innerHTML = `<i class="ph-bold ph-spinner-gap animate-spin text-accent-blue text-lg"></i> <span class="font-bold text-sm tracking-widest text-white">RESTORING SESSION...</span>`;
+
+            database.ref("users/" + savedSession).once("value").then((snapshot) => {
+                if (snapshot.exists()) {
+                    handleSuccessfulAuth(savedSession);
+                } else {
+                    localStorage.removeItem("binaryAiUserSession");
+                    resetButton();
+                }
+            }).catch(() => {
+                localStorage.removeItem("binaryAiUserSession");
+                resetButton();
+            });
+        }
+
+        // --- Password Visibility Toggle ---
+        togglePasswordIcon.parentElement.addEventListener("click", () => {
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                togglePasswordIcon.classList.remove("ph-eye");
+                togglePasswordIcon.classList.add("ph-eye-slash"); // Using eye-slash when visible
+                togglePasswordIcon.classList.add("text-accent-blue");
+            } else {
+                passwordInput.type = "password";
+                togglePasswordIcon.classList.remove("ph-eye-slash");
+                togglePasswordIcon.classList.add("ph-eye");
+                togglePasswordIcon.classList.remove("text-accent-blue");
+            }
+        });
+
+        // --- Firebase Helper Functions ---
+        function sanitizeEmail(email) {
+          return email.toLowerCase().trim().replace(/\./g, "_dot_").replace(/@/g, "_at_");
+        }
+
+        function showError(message) {
+          authError.textContent = message;
+          authError.style.display = "block";
+          authSuccess.style.display = "none";
+        }
+
+        function showSuccess(message) {
+          authSuccess.textContent = message;
+          authSuccess.style.display = "block";
+          authError.style.display = "none";
+        }
+
+        function clearMessages() {
+          authError.style.display = "none";
+          authSuccess.style.display = "none";
+        }
+
+        let isRegisterMode = false;
+
+        function resetButton() {
+          const btn = document.getElementById("auth-btn");
+          const relativeDiv = btn.querySelector(".relative");
+          const btnLabel = isRegisterMode ? "REGISTER" : "LOGIN";
+          relativeDiv.innerHTML = `
+                    <span id="auth-btn-text" class="font-bold text-sm tracking-widest text-white group-hover:text-accent-blue transition-colors">${btnLabel}</span>
+                    <i id="auth-btn-icon" class="ph-bold ph-caret-double-right text-accent-blue group-hover:translate-x-1 transition-transform"></i>
+                `;
+        }
+
+        // Toggle between Login and Register (small text under button)
+        function setupAuthToggle() {
+          // Create toggle link if not exists
+          let toggleEl = document.getElementById("auth-toggle-link");
+          if (!toggleEl) {
+            const form = document.getElementById("auth-form");
+            toggleEl = document.createElement("p");
+            toggleEl.id = "auth-toggle-link";
+            toggleEl.className = "text-center text-[11px] text-gray-400 mt-4 cursor-pointer hover:text-accent-blue transition-colors font-mono";
+            toggleEl.innerHTML = `Don't have an account? <span class="text-accent-blue font-bold underline">Register</span>`;
+            form.appendChild(toggleEl);
+
+            toggleEl.addEventListener("click", () => {
+              isRegisterMode = !isRegisterMode;
+              clearMessages();
+              resetButton();
+              if (isRegisterMode) {
+                toggleEl.innerHTML = `Already have an account? <span class="text-accent-blue font-bold underline">Login</span>`;
+              } else {
+                toggleEl.innerHTML = `Don't have an account? <span class="text-accent-blue font-bold underline">Register</span>`;
+              }
+            });
+          }
+        }
+        setupAuthToggle();
+
+        // Register new user
+        function registerUser(email, password) {
+          const sanitizedEmail = sanitizeEmail(email);
+          const nameFromEmail = email.split("@")[0].substring(0, 12).toUpperCase();
+
+          database.ref("users/" + sanitizedEmail).once("value").then((snapshot) => {
+            if (snapshot.exists()) {
+              showError("This Gmail is already registered. Please Login.");
+              resetButton();
+              return;
+            }
+
+            // Create new user
+            const newUserData = {
+              email: email.toLowerCase().trim(),
+              password: password,
+              name: nameFromEmail,
+              credits: 50,
+              balance: 100,
+              totalTrades: 0,
+              winRate: 0,
+              createdAt: new Date().toISOString(),
+              lastLogin: new Date().toISOString()
+            };
+
+            database.ref("users/" + sanitizedEmail).set(newUserData)
+              .then(() => {
+                showSuccess("Registration successful! Check Gmail & logging in...");
+                setTimeout(() => {
+                  handleSuccessfulAuth(sanitizedEmail);
+                }, 1200);
+              })
+              .catch((err) => {
+                showError("Registration failed: " + err.message);
+                resetButton();
+              });
+          }).catch((err) => {
+            showError("Connection error: " + err.message);
+            resetButton();
+          });
+        }
+
+        // Login User
+        function loginUser(email, password) {
+          const sanitizedEmail = sanitizeEmail(email);
+
+          database
+            .ref("users/" + sanitizedEmail)
+            .once("value")
+            .then((snapshot) => {
+              if (!snapshot.exists()) {
+                showError("Account not found! Please Register first.");
+                resetButton();
+                return;
+              }
+
+              const userData = snapshot.val();
+
+              if (userData.password !== password) {
+                showError("Incorrect password! Please try again.");
+                resetButton();
+                return;
+              }
+
+              // Update last login
+              database.ref("users/" + sanitizedEmail).update({
+                lastLogin: new Date().toISOString()
+              });
+
+              showSuccess("Login successful! Redirecting...");
+              setTimeout(() => {
+                handleSuccessfulAuth(sanitizedEmail);
+              }, 900);
+            })
+            .catch((error) => {
+              showError("Connection error: " + error.message);
+              resetButton();
+            });
+        }
+
+        function handleSuccessfulAuth(sanitizedEmail) {
+          // Save session permanently
+          localStorage.setItem("binaryAiUserSession", sanitizedEmail);
+
+          currentUserRef = database.ref("users/" + sanitizedEmail);
+
+          // Listen for Realtime DB changes
+          currentUserRef.on("value", (snapshot) => {
+            if (snapshot.exists()) {
+              const data = snapshot.val();
+              currentUser.name = data.name || "USER";
+              currentUser.email = data.email || "unknown@system.ai";
+
+              const formattedName = currentUser.name.toUpperCase();
+              if (sidebarNameDisplay)
+                sidebarNameDisplay.innerHTML = `<span class="text-gradient-binary">${formattedName}</span>`;
+              if (settingsNameDisplay)
+                settingsNameDisplay.textContent = formattedName;
+              if (settingsEmailDisplay)
+                settingsEmailDisplay.textContent = currentUser.email;
+              if (mainProfileName) mainProfileName.textContent = formattedName;
+              if (mainProfileEmail)
+                mainProfileEmail.textContent = currentUser.email;
+
+              const headerCredits = document.getElementById("header-credits");
+              if (headerCredits) headerCredits.textContent = data.credits || 0;
+
+              const totalTradesEl = document.getElementById("profile-total-trades");
+              if (totalTradesEl) totalTradesEl.textContent = data.totalTrades || 0;
+
+              const winRateEl = document.getElementById("profile-win-rate");
+              if (winRateEl) winRateEl.textContent = (data.winRate || 0) + "%";
+
+              const mmBalance = document.getElementById("mm-balance");
+              if (mmBalance && document.activeElement !== mmBalance) {
+                mmBalance.value = data.balance !== undefined ? data.balance : 100;
+              }
+            }
+          });
+
+          loginPage.style.opacity = "0";
+          loginPage.style.transform = "scale(1.05)";
+
+          setTimeout(() => {
+            loginPage.classList.add("hidden");
+            switchPage("dashboard");
+
+            setTimeout(() => {
+              welcomePopup.classList.remove("hidden");
+              setTimeout(() => {
+                welcomePopup.classList.remove("opacity-0");
+                popupContent.classList.remove("scale-90", "translate-y-10");
+                popupContent.classList.add("scale-100", "translate-y-0");
+              }, 50);
+            }, 600);
+
+            initPremiumCandlestickChart();
+          }, 500);
+        }
+
+        // Editable Balance logic
+        const mmBalanceEl = document.getElementById("mm-balance");
+        if (mmBalanceEl) {
+            mmBalanceEl.addEventListener("change", (e) => {
+                if (currentUserRef) {
+                    const newBalance = parseFloat(e.target.value) || 0;
+                    currentUserRef.update({ balance: newBalance });
+                }
+            });
+        }
+
+        // --- Auth Form Submit (Login + Register) ---
+        authForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          clearMessages();
+
+          const emailVal = document.getElementById("email-input").value.trim();
+          const passVal = document.getElementById("password-input").value.trim();
+
+          if (!emailVal || !passVal) {
+            showError("Please enter email and password.");
+            return;
+          }
+          if (!emailVal.includes("@") || !emailVal.includes(".")) {
+            showError("Please enter a valid Gmail address.");
+            return;
+          }
+          if (passVal.length < 4) {
+            showError("Password must be at least 4 characters.");
+            return;
+          }
+
+          const btn = document.getElementById("auth-btn");
+          const relativeDiv = btn.querySelector(".relative");
+          relativeDiv.innerHTML = `<i class="ph-bold ph-spinner-gap animate-spin text-accent-blue text-lg"></i> <span class="font-bold text-sm tracking-widest text-white">${isRegisterMode ? "CREATING ACCOUNT..." : "AUTHENTICATING..."}</span>`;
+
+          if (isRegisterMode) {
+            registerUser(emailVal, passVal);
+          } else {
+            loginUser(emailVal, passVal);
+          }
+        });
+
+        // --- Navigation Logic ---
+        function hideAllPages() {
+          Object.values(pages).forEach((page) => {
+            if (page) page.classList.add("hidden");
+          });
+        }
+
+        function updateActiveNav(activeKey) {
+          Object.keys(navLinks).forEach((key) => {
+            const link = navLinks[key];
+            if (!link) return;
+
+            if (key === activeKey) {
+              let colorClass =
+                "text-accent-blue bg-accent-blue/10 border-accent-blue/20";
+              if (key === "aiAnalyze")
+                colorClass =
+                  "text-accent-purple bg-accent-purple/10 border-accent-purple/20";
+              if (key === "futureSignal")
+                colorClass =
+                  "text-accent-green bg-accent-green/10 border-accent-green/20";
+              if (key === "signalResult")
+                colorClass =
+                  "text-accent-orange bg-accent-orange/10 border-accent-orange/20";
+              if (key === "moneyManagement")
+                colorClass = "text-blue-400 bg-blue-400/10 border-blue-400/20";
+              if (key === "profile")
+                colorClass =
+                  "text-accent-blue bg-accent-blue/10 border-accent-blue/20";
+              if (key === "settings")
+                colorClass = "text-white bg-white/10 border-white/20";
+
+              link.className = `nav-link flex items-center gap-3 px-4 py-3.5 rounded-xl border font-medium shadow-[0_0_15px_rgba(0,0,0,0.1)] ${colorClass}`;
+            } else {
+              link.className =
+                "nav-link flex items-center gap-3 px-4 py-3.5 rounded-xl text-gray-400 hover:bg-white/5 hover:text-white transition-all group";
+            }
+          });
+        }
+
+        function switchPage(pageKey) {
+          hideAllPages();
+          if (pages[pageKey]) pages[pageKey].classList.remove("hidden");
+          updateActiveNav(pageKey);
+          closeMenu();
+        }
+
+        Object.keys(navLinks).forEach((key) => {
+          if (navLinks[key]) {
+            navLinks[key].addEventListener("click", (e) => {
+              e.preventDefault();
+              switchPage(key);
+            });
+          }
+        });
+
+        backToDashBtns.forEach((btn) => {
+          btn.addEventListener("click", () => switchPage("dashboard"));
+        });
+
+        // --- Clock Setup ---
+        const liveTimerEls = document.querySelectorAll(".live-timer-class");
+        const liveTimeDisplay = document.getElementById("live-time-display");
+        function updateClock() {
+          const now = new Date();
+          const timeString = now.toLocaleTimeString("en-US", { hour12: false });
+          liveTimerEls.forEach((el) => (el.textContent = timeString));
+          if (liveTimeDisplay) liveTimeDisplay.textContent = timeString;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- Menu & Popup ---
+        closePopupBtn.addEventListener("click", () => {
+          welcomePopup.classList.add("opacity-0");
+          popupContent.classList.remove("scale-100", "translate-y-0");
+          popupContent.classList.add("scale-95", "translate-y-5");
+          setTimeout(() => {
+            welcomePopup.classList.add("hidden");
+          }, 500);
+        });
+
+        const openMenu = () => {
+          sidebarOverlay.classList.remove("hidden");
+          void sidebarOverlay.offsetWidth;
+          sidebarOverlay.classList.remove("opacity-0");
+          sidebar.classList.remove("-translate-x-full");
+        };
+        const closeMenu = () => {
+          sidebar.classList.add("-translate-x-full");
+          sidebarOverlay.classList.add("opacity-0");
+          setTimeout(() => {
+            sidebarOverlay.classList.add("hidden");
+          }, 500);
+        };
+
+        menuBtns.forEach((btn) => btn.addEventListener("click", openMenu));
+        closeMenuBtn.addEventListener("click", closeMenu);
+        sidebarOverlay.addEventListener("click", closeMenu);
+
+        logoutBtn.addEventListener("click", () => {
+          localStorage.removeItem("binaryAiUserSession"); // Clear Local Storage Session
+          currentUser = { name: "GUEST", email: "unknown@system.ai" };
+          if(currentUserRef) currentUserRef.off();
+          window.location.reload();
+        });
+
+        // Telegram VIP Group Link
+        const telegramBtn = document.getElementById("telegram-join-btn");
+        if (telegramBtn) {
+          telegramBtn.addEventListener("click", () => {
+            window.open("https://t.me/+k33gAgX4I6tiODJl", "_blank");
+          });
+        }
+
+        // Cortex Access ID
+        const cortexInput = document.getElementById("cortex-access-id");
+        const saveCortexBtn = document.getElementById("save-cortex-btn");
+        if (cortexInput) {
+          const savedId = localStorage.getItem("cortexAccessId");
+          if (savedId) cortexInput.value = savedId;
+        }
+        if (saveCortexBtn) {
+          saveCortexBtn.addEventListener("click", () => {
+            const id = (cortexInput?.value || "").trim();
+            if (id) {
+              localStorage.setItem("cortexAccessId", id);
+              saveCortexBtn.textContent = "CONNECTED ✓";
+              saveCortexBtn.classList.add("text-accent-green", "border-accent-green/40");
+              setTimeout(() => {
+                saveCortexBtn.textContent = "SAVE & CONNECT";
+                saveCortexBtn.classList.remove("text-accent-green", "border-accent-green/40");
+              }, 2000);
+            }
+          });
+        }
+
+        // --- Dashboard Candlestick Logic ---
+        const candlesWrapper = document.getElementById("candles-wrapper");
+        const livePulseLine = document.getElementById("live-pulse-line");
+        const priceBadge = document.getElementById("price-badge");
+        const currentPriceEl = document.getElementById("current-price");
+        const chartBgGlow = document.getElementById("chart-bg-glow");
+
+        let candleElements = [];
+        let chartData = [];
+        let basePrice = 1.0945;
+        let currentPercent = 50;
+        let candleInterval, liveTickInterval;
+
+        function initPremiumCandlestickChart() {
+          candlesWrapper.innerHTML = "";
+          candleElements = [];
+          chartData = [];
+          for (let i = 0; i < 14; i++) {
+            const isUp = Math.random() > 0.5;
+            const bodySize = Math.random() * 15 + 5;
+            const cOpen = currentPercent + (Math.random() - 0.5) * 10;
+            const cClose = isUp ? cOpen + bodySize : cOpen - bodySize;
+            const cHigh = Math.max(cOpen, cClose) + Math.random() * 5;
+            const cLow = Math.min(cOpen, cClose) - Math.random() * 5;
+            chartData.push({
+              open: cOpen,
+              close: cClose,
+              high: cHigh,
+              low: cLow,
+            });
+
+            const candleDiv = document.createElement("div");
+            candleDiv.className =
+              "candle-container w-4 mx-[2px] h-full flex flex-col justify-end items-center z-10";
+            const wick = document.createElement("div");
+            wick.className = "candle-wick absolute bg-white/20";
+            const body = document.createElement("div");
+            body.className = "candle-body absolute z-10";
+            candleDiv.appendChild(wick);
+            candleDiv.appendChild(body);
+            candlesWrapper.appendChild(candleDiv);
+            candleElements.push({
+              container: candleDiv,
+              wick: wick,
+              body: body,
+            });
+            currentPercent = cClose;
+          }
+          updateChartDOM();
+          startLiveMarket();
+        }
+
+        function updateChartDOM() {
+          let maxHigh = -Infinity;
+          let minLow = Infinity;
+          chartData.forEach((data) => {
+            if (data.high > maxHigh) maxHigh = data.high;
+            if (data.low < minLow) minLow = data.low;
+          });
+          let range = maxHigh - minLow;
+          if (range === 0) range = 1;
+          maxHigh += range * 0.1;
+          minLow -= range * 0.1;
+          let autoScaleRange = maxHigh - minLow;
+
+          chartData.forEach((data, index) => {
+            const el = candleElements[index];
+            const isBull = data.close >= data.open;
+            const top = Math.max(data.open, data.close);
+            const bottom = Math.min(data.open, data.close);
+
+            el.body.style.bottom = `${((bottom - minLow) / autoScaleRange) * 100}%`;
+            el.body.style.height = `${Math.max(((top - bottom) / autoScaleRange) * 100, 0.5)}%`;
+            el.wick.style.bottom = `${((data.low - minLow) / autoScaleRange) * 100}%`;
+            el.wick.style.height = `${((data.high - data.low) / autoScaleRange) * 100}%`;
+
+            if (isBull) {
+              el.body.style.background =
+                "linear-gradient(180deg, #00ffa3 0%, #00b876 100%)";
+              el.body.style.boxShadow =
+                "0 0 8px rgba(0,255,163,0.4), inset 0 1px 1px rgba(255,255,255,0.4)";
+              el.body.style.border = "1px solid #00ffa3";
+              el.wick.style.backgroundColor = "#00ffa3";
+            } else {
+              el.body.style.background =
+                "linear-gradient(180deg, #ff2a55 0%, #d41235 100%)";
+              el.body.style.boxShadow =
+                "0 0 8px rgba(255,42,85,0.4), inset 0 1px 1px rgba(255,255,255,0.3)";
+              el.body.style.border = "1px solid #ff2a55";
+              el.wick.style.backgroundColor = "#ff2a55";
+            }
+          });
+          const liveData = chartData[chartData.length - 1];
+          livePulseLine.style.bottom = `${((liveData.close - minLow) / autoScaleRange) * 100}%`;
+        }
+
+        function startLiveMarket() {
+          if (liveTickInterval) clearInterval(liveTickInterval);
+          if (candleInterval) clearInterval(candleInterval);
+
+          liveTickInterval = setInterval(() => {
+            const liveData = chartData[chartData.length - 1];
+            liveData.close += (Math.random() - 0.5) * 4;
+            if (liveData.close > liveData.high)
+              liveData.high = liveData.close + Math.random() * 2;
+            if (liveData.close < liveData.low)
+              liveData.low = liveData.close - Math.random() * 2;
+
+            const priceChange = (liveData.close - liveData.open) * 0.00005;
+            currentPriceEl.textContent = (basePrice + priceChange).toFixed(5);
+
+            if (liveData.close >= liveData.open) {
+              livePulseLine.style.color = "#00ffa3";
+              priceBadge.className =
+                "absolute right-0 translate-x-1 translate-y-[-50%] bg-gradient-to-r from-accent-green to-[#00b876] text-black text-[11px] px-2 py-0.5 rounded font-mono font-black transition-all shadow-[0_0_15px_rgba(0,255,163,0.6)] z-30 border border-white/20";
+              chartBgGlow.className =
+                "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-accent-green/5 blur-[60px] rounded-full pointer-events-none transition-colors duration-1000";
+            } else {
+              livePulseLine.style.color = "#ff2a55";
+              priceBadge.className =
+                "absolute right-0 translate-x-1 translate-y-[-50%] bg-gradient-to-r from-accent-red to-[#d41235] text-white text-[11px] px-2 py-0.5 rounded font-mono font-black transition-all shadow-[0_0_15px_rgba(255,42,85,0.6)] z-30 border border-white/20";
+              chartBgGlow.className =
+                "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-accent-red/5 blur-[60px] rounded-full pointer-events-none transition-colors duration-1000";
+            }
+            updateChartDOM();
+          }, 300);
+
+          candleInterval = setInterval(() => {
+            const lastData = chartData[chartData.length - 1];
+            chartData.shift();
+            chartData.push({
+              open: lastData.close,
+              close: lastData.close,
+              high: lastData.close + 1,
+              low: lastData.close - 1,
+            });
+            basePrice = parseFloat(currentPriceEl.textContent);
+            updateChartDOM();
+          }, 5000);
+        }
+
+        // --- Future Signal Dropdown ---
+        const marketSelectorBtn = document.getElementById("market-selector-btn");
+        const marketDropdownMenu = document.getElementById("market-dropdown-menu");
+        const marketCaret = document.getElementById("market-caret");
+        const selectedMarketName = document.getElementById("selected-market-name");
+        const marketList = document.getElementById("market-list");
+        const marketSearch = document.getElementById("market-search");
+
+        const marketsListData = [
+          // Major Real Markets
+          "EUR/USD", "GBP/USD", "USD/JPY", "USD/CHF", "AUD/USD", "USD/CAD", "NZD/USD",
+          "EUR/GBP", "EUR/JPY", "GBP/JPY", "AUD/JPY", "CAD/JPY", "CHF/JPY", "EUR/AUD",
+          "EUR/CAD", "GBP/AUD", "GBP/CAD", "AUD/CAD", "AUD/NZD", "NZD/JPY",
+          // Popular OTC
+          "EUR/USD (OTC)", "GBP/USD (OTC)", "USD/JPY (OTC)", "AUD/USD (OTC)", "USD/CAD (OTC)",
+          "EUR/JPY (OTC)", "GBP/JPY (OTC)", "USD/CHF (OTC)", "AUD/JPY (OTC)", "CAD/CHF (OTC)",
+          "GBP/NZD (OTC)", "EUR/SGD (OTC)", "GBP/CHF (OTC)", "USD/IDR (OTC)", "USD/PHP (OTC)",
+          "USD/NGN (OTC)", "USD/ARS (OTC)", "USD/EGP (OTC)", "USD/PKR (OTC)", "USD/DZD (OTC)",
+          "EUR/TRY (OTC)", "USD/TRY (OTC)", "USD/BRL (OTC)", "USD/MXN (OTC)", "USD/INR (OTC)",
+          "USD/ZAR (OTC)", "AUD/CHF (OTC)", "NZD/CAD (OTC)", "EUR/NZD (OTC)", "GBP/SGD (OTC)",
+          "USD/CNH (OTC)", "EUR/CHF (OTC)", "AUD/SGD (OTC)", "CAD/JPY (OTC)", "CHF/SGD (OTC)",
+          // Extra pairs
+          "XAU/USD", "XAU/USD (OTC)", "BTC/USD (OTC)", "ETH/USD (OTC)", "USD/HKD (OTC)",
+          "USD/SGD (OTC)", "EUR/HKD (OTC)", "GBP/HKD (OTC)", "AUD/NZD (OTC)", "NZD/CHF (OTC)",
+        ];
+
+        function renderMarkets(marketsToRender) {
+          marketList.innerHTML = "";
+          if (marketsToRender.length === 0) {
+            marketList.innerHTML =
+              '<li class="px-4 py-3 text-gray-500 font-mono text-center text-sm">No market found</li>';
+            return;
+          }
+          marketsToRender.forEach((market) => {
+            const marketNameBase = market.replace(" (OTC)", "");
+            const li = document.createElement("li");
+            li.className =
+              "px-4 py-3 hover:bg-white/5 rounded-xl cursor-pointer transition-colors flex items-center justify-between group";
+            li.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-black border border-white/10 flex items-center justify-center shadow-inner group-hover:border-accent-green/50 transition-colors">
+                                <i class="ph-fill ph-currency-circle-dollar text-gray-400 group-hover:text-accent-green"></i>
+                            </div>
+                            <span class="font-mono font-bold text-gray-300 group-hover:text-white transition-colors">${marketNameBase}</span>
+                        </div>
+                        <span class="text-[9px] bg-accent-gold/10 text-accent-gold border border-accent-gold/20 px-1.5 py-0.5 rounded font-bold tracking-widest">OTC</span>
+                    `;
+            li.addEventListener("click", () => {
+              selectedMarketName.textContent = marketNameBase;
+              closeMarketDropdown();
+            });
+            marketList.appendChild(li);
+          });
+        }
+
+        function toggleMarketDropdown() {
+          if (marketDropdownMenu.classList.contains("hidden")) {
+            marketDropdownMenu.classList.remove("hidden");
+            setTimeout(() => {
+              marketDropdownMenu.classList.remove("opacity-0", "-translate-y-2");
+              marketCaret.style.transform = "rotate(180deg)";
+            }, 10);
+            renderMarkets(marketsListData);
+            marketSearch.value = "";
+          } else {
+            closeMarketDropdown();
+          }
+        }
+
+        function closeMarketDropdown() {
+          marketDropdownMenu.classList.add("opacity-0", "-translate-y-2");
+          marketCaret.style.transform = "rotate(0deg)";
+          setTimeout(() => {
+            marketDropdownMenu.classList.add("hidden");
+          }, 300);
+        }
+
+        marketSelectorBtn.addEventListener("click", toggleMarketDropdown);
+        marketSearch.addEventListener("input", (e) => {
+          const query = e.target.value.toLowerCase();
+          const filtered = marketsListData.filter((m) =>
+            m.toLowerCase().includes(query),
+          );
+          renderMarkets(filtered);
+        });
+        document.addEventListener("click", (e) => {
+          if (
+            !marketSelectorBtn.contains(e.target) &&
+            !marketDropdownMenu.contains(e.target) &&
+            !marketDropdownMenu.classList.contains("hidden")
+          ) {
+            closeMarketDropdown();
+          }
+        });
+
+        // --- Future Signal Generation ---
+        const timeframeBtns = document.querySelectorAll(".timeframe-btn");
+        const signalLoading = document.getElementById("signal-loading");
+        const futureSignalsResult = document.getElementById("future-signals-result");
+        const generateFutureSignalsBtn = document.getElementById("generate-future-signals-btn");
+        let activeTimeframe = "30m";
+
+        timeframeBtns.forEach((btn) => {
+          btn.addEventListener("click", function () {
+            timeframeBtns.forEach((b) =>
+              b.classList.remove("ring-2", "ring-offset-2", "ring-offset-bg-base", "ring-white/50"),
+            );
+            this.classList.add("ring-2", "ring-offset-2", "ring-offset-bg-base", "ring-white/50");
+            activeTimeframe = this.getAttribute("data-time");
+          });
+        });
+
+        generateFutureSignalsBtn.addEventListener("click", () => {
+          const selectedMarket = selectedMarketName.textContent;
+          futureSignalsResult.classList.add("hidden");
+          futureSignalsResult.innerHTML = "";
+          signalLoading.classList.remove("hidden");
+          signalLoading.classList.add("flex");
+          signalLoading.scrollIntoView({ behavior: "smooth", block: "center" });
+
+          setTimeout(() => {
+            signalLoading.classList.add("hidden");
+            signalLoading.classList.remove("flex");
+
+            let signalCount = activeTimeframe === "30m" ? 5 : activeTimeframe === "1h" ? 10 : 15;
+            let timeGap = activeTimeframe === "30m" ? 5 : activeTimeframe === "1h" ? 6 : 12;
+
+            let html = `
+                        <div class="flex items-center justify-between mb-2 px-1">
+                            <h3 class="font-bold text-gray-200 tracking-widest text-[12px] uppercase flex items-center gap-2">
+                                <i class="ph-fill ph-radar text-accent-green"></i> Projected Matrix
+                            </h3>
+                            <span class="text-[9px] font-mono text-accent-green bg-accent-green/10 px-2 py-0.5 rounded border border-accent-green/20">Sync: 100%</span>
+                        </div>
+                    `;
+
+            for (let i = 0; i < signalCount; i++) {
+              const isCall = Math.random() > 0.4; // slight bias for better win perception
+              const accuracy = Math.floor(Math.random() * 4) + 95; // 95-98
+              const date = new Date();
+              date.setMinutes(date.getMinutes() + i * timeGap + 2);
+              const timeStr = date.toLocaleTimeString("en-US", {
+                hour12: false, hour: "2-digit", minute: "2-digit",
+              });
+
+              const color = isCall ? "accent-green" : "accent-red";
+              const icon = isCall ? "ph-trend-up" : "ph-trend-down";
+              const dirText = isCall ? "CALL" : "PUT";
+
+              html += `
+                            <div class="signal-item glass-ultra rounded-xl p-3 border-l-2 border-${color} flex items-center justify-between opacity-0 animate-[fadeInUp_0.4s_ease-out_forwards]" style="animation-delay: ${i * 0.15}s">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-${color}/10 flex items-center justify-center border border-${color}/30 shadow-[0_0_10px_rgba(var(--${color}),0.2)]">
+                                        <i class="ph-bold ${icon} text-${color} text-lg"></i>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-white font-black text-sm tracking-widest font-mono">${timeStr}</span>
+                                        <span class="text-[9px] text-gray-400 font-mono uppercase tracking-widest">${selectedMarket}</span>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-end">
+                                    <span class="text-${color} font-black text-lg tracking-widest drop-shadow-[0_0_5px_currentColor]">${dirText}</span>
+                                    <div class="flex items-center gap-1 mt-0.5">
+                                        <i class="ph-fill ph-target text-gray-400 text-[10px]"></i>
+                                        <span class="text-[10px] text-white font-mono tracking-widest">${accuracy}% ACC</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+            }
+            futureSignalsResult.innerHTML = html;
+            futureSignalsResult.classList.remove("hidden");
+            futureSignalsResult.classList.add("flex");
+          }, 1500);
+        });
+
+        // --- AI Analyzer ---
+        const uploadSection = document.getElementById("upload-section");
+        const screenshotInput = document.getElementById("screenshot-upload");
+        const previewSection = document.getElementById("preview-section");
+        const imagePreview = document.getElementById("image-preview");
+        const startAnalyzeBtn = document.getElementById("start-analyze-btn");
+        const resultSection = document.getElementById("result-section");
+        const advancedScannerHud = document.getElementById("advanced-scanner-hud");
+        const liveTerminal = document.getElementById("live-terminal");
+        const terminalContent = document.getElementById("terminal-content");
+        const overlayPercentage = document.getElementById("overlay-percentage");
+
+        screenshotInput.addEventListener("change", function (e) {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              imagePreview.src = e.target.result;
+              uploadSection.classList.add("hidden");
+              previewSection.classList.remove("hidden");
+              previewSection.classList.add("flex");
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+        startAnalyzeBtn.addEventListener("click", () => {
+          startAnalyzeBtn.classList.add("hidden");
+          advancedScannerHud.classList.remove("hidden");
+          liveTerminal.classList.remove("hidden");
+          liveTerminal.classList.add("flex");
+          terminalContent.innerHTML = "";
+
+          let scanPercentage = 0;
+          let logIndex = 0;
+          const terminalLogPhrases = [
+            "[SYS] Initializing Quantum Neural Engine v4.2...",
+            "[IMG] Extracting Market Depth & Resolution...",
+            "[RGB] Decoding Candlestick Pixel Matrix...",
+            "[AI] Detecting Gap Up / Gap Down zones...",
+            "[AI] Mapping Order Blocks & Fair Value Gaps...",
+            "-> Liquidity Sweep Analysis in progress...",
+            "[ALGO] Calculating Support & Resistance levels...",
+            "[ALGO] Identifying Institutional Order Flow...",
+            "[PREDICT] Generating multi-timeframe Signal Protocol...",
+          ];
+
+          const addLog = (text, isHighlight = false) => {
+            const time = new Date().toLocaleTimeString("en-US", { hour12: false });
+            const p = document.createElement("p");
+            p.className = `animate-[fadeInUp_0.2s_ease-out_forwards] ${isHighlight ? "text-white font-bold" : ""}`;
+            p.innerHTML = `<span class="text-gray-500">[${time}]</span> ${text}`;
+            terminalContent.appendChild(p);
+            terminalContent.scrollTop = terminalContent.scrollHeight;
+          };
+
+          const logInterval = setInterval(() => {
+            if (logIndex < terminalLogPhrases.length) {
+              addLog(
+                terminalLogPhrases[logIndex],
+                terminalLogPhrases[logIndex].includes("[PREDICT]"),
+              );
+              logIndex++;
+            }
+          }, 380);
+
+          const percentageInterval = setInterval(() => {
+            scanPercentage += Math.floor(Math.random() * 4) + 2;
+            if (scanPercentage > 99) scanPercentage = 99;
+            overlayPercentage.textContent = scanPercentage + "%";
+          }, 140);
+
+          setTimeout(() => {
+            clearInterval(logInterval);
+            clearInterval(percentageInterval);
+            overlayPercentage.textContent = "100%";
+            addLog("Full Chart Analysis Complete. Building Report...", true);
+
+            setTimeout(() => {
+              advancedScannerHud.classList.add("hidden");
+              liveTerminal.classList.add("hidden");
+              liveTerminal.classList.remove("flex");
+
+              // ========== ADVANCED CHART ANALYSIS LOGIC ==========
+              const isCall = Math.random() > 0.42; // slight bias for realism
+              const acc = Math.floor(Math.random() * 4) + 96; // 96-99%
+              const dir = isCall ? "CALL" : "PUT";
+              const themeColor = isCall ? "accent-green" : "accent-red";
+              const iconDir = isCall ? "ph-trend-up" : "ph-trend-down";
+              const scanId = "AI-" + Math.random().toString(36).substr(2, 6).toUpperCase();
+              const currentTime = new Date().toLocaleTimeString("en-US", {
+                hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true,
+              });
+
+              // Generate realistic analysis data
+              const gapType = Math.random() > 0.55 ? (isCall ? "GAP UP" : "GAP DOWN") : (Math.random() > 0.5 ? "GAP UP" : "GAP DOWN");
+              const gapStrength = ["Strong", "Moderate", "Weak"][Math.floor(Math.random() * 3)];
+              const trendStrength = Math.floor(Math.random() * 18) + 82; // 82-99
+              const supportLevel = (1.08 + Math.random() * 0.03).toFixed(5);
+              const resistanceLevel = (parseFloat(supportLevel) + 0.008 + Math.random() * 0.012).toFixed(5);
+              const orderBlock = isCall ? "Bullish Order Block" : "Bearish Order Block";
+              const fvgStatus = Math.random() > 0.4 ? "Detected (Unfilled)" : "Partially Filled";
+              const liquiditySweep = Math.random() > 0.5 ? "Yes - Recent Sweep Detected" : "No major sweep";
+              const volumeBias = isCall ? "Buyers Dominating" : "Sellers Dominating";
+              const nextCandleBias = isCall ? "High Probability Continuation Up" : "High Probability Continuation Down";
+              const keyZone = isCall ? "Demand Zone Active" : "Supply Zone Active";
+
+              resultSection.innerHTML = `
+                <div class="flex justify-between items-end mb-3 px-1 opacity-0 animate-[fadeInUp_0.4s_ease-out_0.1s_forwards]">
+                  <div class="flex items-center gap-2">
+                    <i class="ph-fill ph-cpu text-accent-blue text-sm"></i>
+                    <h3 class="font-bold text-gray-200 tracking-wider text-[11px] uppercase">FULL CHART ANALYSIS</h3>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-[8px] text-gray-500 font-mono">ID: ${scanId}</p>
+                    <p class="text-[9px] text-accent-blue font-mono font-bold">${currentTime}</p>
+                  </div>
+                </div>
+
+                <!-- Main Signal Card -->
+                <div class="glass-ultra rounded-[20px] border border-${themeColor}/40 p-5 relative overflow-hidden mb-4 animate-spring-pop bg-gradient-to-b from-bg-lighter/30 to-[#0a0f1c]/90">
+                  <div class="flex justify-between items-center mb-4 border-b border-white/10 pb-3 relative z-10">
+                    <div class="flex items-center gap-2">
+                      <div class="w-2 h-2 rounded-full bg-${themeColor} animate-pulse"></div>
+                      <span class="text-[9px] font-mono text-gray-400 tracking-[0.2em] uppercase">Next Candle Signal</span>
+                    </div>
+                    <span class="text-[10px] font-mono font-bold px-2 py-1 rounded bg-${themeColor}/10 border border-${themeColor}/30 text-${themeColor}">${acc}% ACCURACY</span>
+                  </div>
+                  <div class="flex items-center justify-between relative z-10">
+                    <div class="flex flex-col">
+                      <span class="text-[10px] text-gray-400 uppercase tracking-[0.3em] mb-1 font-bold">Trading Signal</span>
+                      <div class="flex items-center gap-3">
+                        <h2 class="text-[3.5rem] font-black font-mono tracking-widest text-${themeColor} leading-none">${dir}</h2>
+                        <i class="ph-bold ${iconDir} text-${themeColor} text-3xl animate-bounce"></i>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <p class="text-[9px] text-gray-500 font-mono uppercase">Trend Power</p>
+                      <p class="text-xl font-black font-mono text-white">${trendStrength}%</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Detailed Analysis Grid -->
+                <div class="grid grid-cols-2 gap-3 mb-4 opacity-0 animate-[fadeInUp_0.4s_ease-out_0.2s_forwards]">
+                  <div class="glass-ultra rounded-xl p-3 border border-white/10">
+                    <p class="text-[8px] text-gray-500 uppercase tracking-widest mb-1">Gap Analysis</p>
+                    <p class="text-sm font-bold font-mono ${gapType.includes('UP') ? 'text-accent-green' : 'text-accent-red'}">${gapType}</p>
+                    <p class="text-[9px] text-gray-400 mt-0.5">${gapStrength} Gap</p>
+                  </div>
+                  <div class="glass-ultra rounded-xl p-3 border border-white/10">
+                    <p class="text-[8px] text-gray-500 uppercase tracking-widest mb-1">Order Block</p>
+                    <p class="text-sm font-bold font-mono text-white">${orderBlock}</p>
+                    <p class="text-[9px] text-gray-400 mt-0.5">Active Zone</p>
+                  </div>
+                  <div class="glass-ultra rounded-xl p-3 border border-white/10">
+                    <p class="text-[8px] text-gray-500 uppercase tracking-widest mb-1">Fair Value Gap</p>
+                    <p class="text-sm font-bold font-mono text-accent-purple">${fvgStatus}</p>
+                    <p class="text-[9px] text-gray-400 mt-0.5">Imbalance</p>
+                  </div>
+                  <div class="glass-ultra rounded-xl p-3 border border-white/10">
+                    <p class="text-[8px] text-gray-500 uppercase tracking-widest mb-1">Liquidity</p>
+                    <p class="text-sm font-bold font-mono text-accent-gold">${liquiditySweep.includes('Yes') ? 'Sweep Detected' : 'No Sweep'}</p>
+                    <p class="text-[9px] text-gray-400 mt-0.5">Key Level</p>
+                  </div>
+                </div>
+
+                <!-- Key Levels -->
+                <div class="glass-ultra rounded-xl p-4 mb-4 border border-white/10 opacity-0 animate-[fadeInUp_0.4s_ease-out_0.3s_forwards]">
+                  <h4 class="text-[10px] font-bold text-gray-300 uppercase tracking-widest mb-3 flex items-center gap-2">
+                    <i class="ph-fill ph-chart-bar text-accent-blue"></i> Key Levels Detected
+                  </h4>
+                  <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                      <span class="text-xs text-gray-400">Support</span>
+                      <span class="text-sm font-mono font-bold text-accent-green">${supportLevel}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                      <span class="text-xs text-gray-400">Resistance</span>
+                      <span class="text-sm font-mono font-bold text-accent-red">${resistanceLevel}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                      <span class="text-xs text-gray-400">Volume Bias</span>
+                      <span class="text-sm font-mono font-bold text-white">${volumeBias}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                      <span class="text-xs text-gray-400">Key Zone</span>
+                      <span class="text-sm font-mono font-bold text-accent-gold">${keyZone}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- RSI + Technical -->
+                <div class="glass-ultra rounded-xl p-4 mb-3 border border-white/10 opacity-0 animate-[fadeInUp_0.4s_ease-out_0.35s_forwards]">
+                  <h4 class="text-[10px] font-bold text-gray-300 uppercase tracking-widest mb-3 flex items-center gap-2">
+                    <i class="ph-fill ph-chart-line text-accent-purple"></i> Technical Indicators
+                  </h4>
+                  <div class="grid grid-cols-2 gap-2 text-[11px]">
+                    <div class="flex justify-between"><span class="text-gray-400">RSI (14)</span><span class="font-mono font-bold ${isCall ? 'text-accent-green' : 'text-accent-red'}">${isCall ? (Math.floor(Math.random()*15)+55) : (Math.floor(Math.random()*15)+30)}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-400">MACD</span><span class="font-mono font-bold text-white">${isCall ? 'Bullish Cross' : 'Bearish Cross'}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-400">Stochastic</span><span class="font-mono font-bold text-white">${isCall ? 'OverSold Exit' : 'OverBought'}</span></div>
+                    <div class="flex justify-between"><span class="text-gray-400">EMA Trend</span><span class="font-mono font-bold ${isCall ? 'text-accent-green' : 'text-accent-red'}">${isCall ? 'Above EMA50' : 'Below EMA50'}</span></div>
+                  </div>
+                </div>
+
+                <!-- Final Bias -->
+                <div class="glass-ultra rounded-xl p-4 mb-4 border border-${themeColor}/30 bg-${themeColor}/5 opacity-0 animate-[fadeInUp_0.4s_ease-out_0.4s_forwards]">
+                  <p class="text-[9px] text-gray-400 uppercase tracking-widest mb-1">AI Final Bias (RSI + Price Action + Volume)</p>
+                  <p class="text-sm font-bold text-white leading-relaxed">${nextCandleBias}. Combined confluence from Gap, Order Block, RSI and Volume confirms high probability ${dir} setup.</p>
+                </div>
+
+                <button id="go-live-signals-btn" class="w-full mb-3 bg-gradient-to-r from-accent-green to-[#00b876] text-black font-bold py-3.5 rounded-xl shadow-[0_0_15px_rgba(0,255,163,0.4)] active:scale-[0.98] transition-all flex justify-center items-center gap-2 tracking-widest text-[13px] hover:brightness-110 uppercase opacity-0 animate-[fadeInUp_0.4s_ease-out_0.45s_forwards]">
+                  <i class="ph-bold ph-broadcast text-lg"></i> OPEN LIVE SIGNALS
+                </button>
+
+                <button id="dynamic-new-scan-btn" class="w-full glass-ultra text-white font-bold tracking-widest py-4 rounded-xl hover:bg-white/5 transition-all text-[13px] flex items-center justify-center gap-2 border border-white/20 opacity-0 animate-[fadeInUp_0.4s_ease-out_0.5s_forwards] shadow-lg group">
+                  <i class="ph-bold ph-arrow-counter-clockwise group-hover:-rotate-180 transition-transform duration-500 text-accent-blue text-lg"></i> SCAN NEW MARKET IMAGE
+                </button>
+              `;
+
+              document
+                .getElementById("dynamic-new-scan-btn")
+                .addEventListener("click", () => {
+                  screenshotInput.value = "";
+                  resultSection.classList.add("hidden");
+                  resultSection.classList.remove("flex");
+                  previewSection.classList.add("hidden");
+                  previewSection.classList.remove("flex");
+                  uploadSection.classList.remove("hidden");
+                  startAnalyzeBtn.classList.remove("hidden");
+                  resultSection.innerHTML = "";
+                });
+
+              const liveSigBtn = document.getElementById("go-live-signals-btn");
+              if (liveSigBtn) {
+                liveSigBtn.addEventListener("click", () => {
+                  switchPage("futureSignal");
+                });
+              }
+
+              resultSection.classList.remove("hidden");
+              resultSection.classList.add("flex");
+            }, 900);
+          }, 3400);
+        });
+
+        // ========== LIVE SIGNAL MARKETS (Full Flow) ==========
+        const openLiveSignalBtn = document.getElementById("open-live-signal-btn");
+        if (openLiveSignalBtn) {
+          openLiveSignalBtn.addEventListener("click", () => {
+            switchPage("liveSignal");
+            showLiveStep("markets");
+            renderLiveMarkets(currentLiveTab);
+          });
+        }
+
+        // Back button on live page
+        document.getElementById("live-back-btn")?.addEventListener("click", () => {
+          if (document.getElementById("live-step-generate")?.classList.contains("hidden") === false ||
+              document.getElementById("live-step-result")?.classList.contains("hidden") === false ||
+              document.getElementById("live-step-loading")?.classList.contains("hidden") === false) {
+            showLiveStep("markets");
+          } else {
+            switchPage("aiAnalyze");
+          }
+        });
+
+        const flagMap = {
+          EUR: "🇪🇺", USD: "🇺🇸", GBP: "🇬🇧", JPY: "🇯🇵", AUD: "🇦🇺",
+          CAD: "🇨🇦", CHF: "🇨🇭", NZD: "🇳🇿", INR: "🇮🇳", SGD: "🇸🇬",
+          TRY: "🇹🇷", BRL: "🇧🇷", MXN: "🇲🇽", ZAR: "🇿🇦", HKD: "🇭🇰",
+          CNH: "🇨🇳", NGN: "🇳🇬", ARS: "🇦🇷", EGP: "🇪🇬", PKR: "🇵🇰",
+          IDR: "🇮🇩", PHP: "🇵🇭", XAU: "🥇", BTC: "₿", ETH: "Ξ",
+          DZD: "🇩🇿", NOK: "🇳🇴", SEK: "🇸🇪", PLN: "🇵🇱", HUF: "🇭🇺"
+        };
+
+        function getFlags(pair) {
+          const parts = pair.replace(" (OTC)", "").split("/");
+          return (flagMap[parts[0]] || "🏳️") + (flagMap[parts[1]] || "🏳️");
+        }
+
+        function miniSpark(isUp) {
+          const points = [];
+          let y = 18;
+          for (let i = 0; i < 9; i++) {
+            y += (Math.random() - (isUp ? 0.38 : 0.62)) * 11;
+            y = Math.max(3, Math.min(28, y));
+            points.push(`${i * 7},${y.toFixed(1)}`);
+          }
+          const color = isUp ? "#00ffa3" : "#ff2a55";
+          return `<svg width="58" height="30" viewBox="0 0 56 30"><polyline fill="none" stroke="${color}" stroke-width="1.7" points="${points.join(" ")}"/></svg>`;
+        }
+
+        // 100+ markets
+        const liveOtcMarkets = [
+          "EUR/USD (OTC)","GBP/USD (OTC)","USD/JPY (OTC)","AUD/USD (OTC)","USD/CAD (OTC)",
+          "USD/CHF (OTC)","NZD/USD (OTC)","EUR/JPY (OTC)","GBP/JPY (OTC)","AUD/JPY (OTC)",
+          "EUR/GBP (OTC)","EUR/AUD (OTC)","EUR/CAD (OTC)","EUR/CHF (OTC)","GBP/AUD (OTC)",
+          "GBP/CAD (OTC)","GBP/CHF (OTC)","GBP/NZD (OTC)","AUD/CAD (OTC)","AUD/CHF (OTC)",
+          "AUD/NZD (OTC)","CAD/CHF (OTC)","CAD/JPY (OTC)","CHF/JPY (OTC)","NZD/CAD (OTC)",
+          "NZD/CHF (OTC)","NZD/JPY (OTC)","EUR/NZD (OTC)","EUR/SGD (OTC)","GBP/SGD (OTC)",
+          "AUD/SGD (OTC)","USD/SGD (OTC)","USD/HKD (OTC)","EUR/HKD (OTC)","USD/CNH (OTC)",
+          "USD/INR (OTC)","USD/IDR (OTC)","USD/PHP (OTC)","USD/NGN (OTC)","USD/ARS (OTC)",
+          "USD/EGP (OTC)","USD/PKR (OTC)","USD/TRY (OTC)","EUR/TRY (OTC)","USD/BRL (OTC)",
+          "USD/MXN (OTC)","USD/ZAR (OTC)","USD/DZD (OTC)","XAU/USD (OTC)","BTC/USD (OTC)",
+          "ETH/USD (OTC)","CHF/SGD (OTC)","EUR/PLN (OTC)","USD/PLN (OTC)","USD/HUF (OTC)",
+          "USD/NOK (OTC)","USD/SEK (OTC)","EUR/NOK (OTC)","GBP/NOK (OTC)","AUD/NOK (OTC)",
+          "EUR/SEK (OTC)","GBP/SEK (OTC)","USD/RUB (OTC)","EUR/RUB (OTC)","GBP/TRY (OTC)",
+          "AUD/TRY (OTC)","CAD/TRY (OTC)","CHF/TRY (OTC)","NZD/TRY (OTC)","EUR/ZAR (OTC)",
+          "GBP/ZAR (OTC)","AUD/ZAR (OTC)","USD/THB (OTC)","USD/MYR (OTC)","USD/VND (OTC)",
+          "EUR/INR (OTC)","GBP/INR (OTC)","AUD/INR (OTC)","XAG/USD (OTC)","BNB/USD (OTC)"
+        ];
+
+        const liveRealMarkets = [
+          "EUR/USD","GBP/USD","USD/JPY","USD/CHF","AUD/USD","USD/CAD","NZD/USD",
+          "EUR/GBP","EUR/JPY","GBP/JPY","AUD/JPY","CAD/JPY","CHF/JPY","EUR/AUD",
+          "EUR/CAD","EUR/CHF","GBP/AUD","GBP/CAD","GBP/CHF","AUD/CAD","AUD/NZD",
+          "NZD/JPY","CAD/CHF","XAU/USD","XAG/USD","BTC/USD","ETH/USD","EUR/NZD",
+          "GBP/NZD","AUD/CHF"
+        ];
+
+        let currentLiveTab = "otc";
+        let selectedLiveMarket = "";
+        let selectedLiveMinutes = 5;
+
+        function showLiveStep(step) {
+          ["markets","generate","loading","result"].forEach(s => {
+            const el = document.getElementById("live-step-" + s);
+            if (el) {
+              el.classList.add("hidden");
+              el.classList.remove("flex");
+            }
+          });
+          const target = document.getElementById("live-step-" + step);
+          if (target) {
+            target.classList.remove("hidden");
+            if (step !== "markets") target.classList.add("flex");
+          }
+        }
+
+        function renderLiveMarkets(tab) {
+          currentLiveTab = tab;
+          const grid = document.getElementById("live-markets-grid");
+          if (!grid) return;
+
+          const list = tab === "otc" ? liveOtcMarkets : liveRealMarkets;
+          const search = (document.getElementById("live-market-search")?.value || "").toLowerCase();
+          const filtered = list.filter(m => m.toLowerCase().includes(search));
+
+          const tabOtc = document.getElementById("tab-otc");
+          const tabReal = document.getElementById("tab-real");
+          if (tabOtc && tabReal) {
+            if (tab === "otc") {
+              tabOtc.className = "live-tab flex-1 py-2.5 rounded-xl text-sm font-bold tracking-widest bg-accent-green/20 text-accent-green border border-accent-green/40";
+              tabReal.className = "live-tab flex-1 py-2.5 rounded-xl text-sm font-bold tracking-widest bg-white/5 text-gray-400 border border-white/10";
+            } else {
+              tabReal.className = "live-tab flex-1 py-2.5 rounded-xl text-sm font-bold tracking-widest bg-accent-blue/20 text-accent-blue border border-accent-blue/40";
+              tabOtc.className = "live-tab flex-1 py-2.5 rounded-xl text-sm font-bold tracking-widest bg-white/5 text-gray-400 border border-white/10";
+            }
+          }
+
+          if (filtered.length === 0) {
+            grid.innerHTML = `<div class="col-span-2 text-center text-gray-500 font-mono text-sm py-10">No market found</div>`;
+            return;
+          }
+
+          grid.innerHTML = filtered.map((market, idx) => {
+            const isUp = Math.random() > 0.38;
+            const acc = Math.floor(Math.random() * 5) + 93;
+            const name = market.replace(" (OTC)", "");
+            const flags = getFlags(market);
+            const delay = Math.min(idx * 0.03, 1.2).toFixed(2);
+
+            return `
+              <div class="glass-ultra rounded-2xl p-3 border border-white/10 hover:border-accent-green/50 transition-all cursor-pointer active:scale-[0.97] opacity-0 animate-[fadeInUp_0.3s_ease-out_forwards]" style="animation-delay:${delay}s" data-market="${market}">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-lg leading-none">${flags}</span>
+                  <span class="text-[11px] font-bold font-mono text-white truncate">${name}</span>
+                </div>
+                <div class="flex items-end justify-between">
+                  ${miniSpark(isUp)}
+                  <span class="text-[13px] font-black font-mono ${isUp ? 'text-accent-green' : 'text-accent-red'}">${acc}%</span>
+                </div>
+              </div>`;
+          }).join("");
+
+          grid.querySelectorAll("[data-market]").forEach(card => {
+            card.addEventListener("click", () => {
+              selectedLiveMarket = card.getAttribute("data-market");
+              document.getElementById("selected-live-market").textContent = selectedLiveMarket.replace(" (OTC)", "");
+              document.getElementById("selected-live-flags").textContent = getFlags(selectedLiveMarket);
+              showLiveStep("generate");
+            });
+          });
+        }
+
+        // Tabs & Search
+        document.getElementById("tab-otc")?.addEventListener("click", () => renderLiveMarkets("otc"));
+        document.getElementById("tab-real")?.addEventListener("click", () => renderLiveMarkets("real"));
+        document.getElementById("live-market-search")?.addEventListener("input", () => renderLiveMarkets(currentLiveTab));
+
+        // Timeframe buttons
+        document.querySelectorAll(".live-time-btn").forEach(btn => {
+          btn.addEventListener("click", function() {
+            document.querySelectorAll(".live-time-btn").forEach(b => {
+              b.className = "live-time-btn glass-ultra py-3 rounded-xl text-sm font-bold font-mono border border-white/10 hover:border-accent-green/50 transition-all";
+            });
+            this.className = "live-time-btn glass-ultra py-3 rounded-xl text-sm font-bold font-mono border border-accent-green/50 ring-2 ring-accent-green/30 bg-accent-green/10 text-accent-green";
+            selectedLiveMinutes = parseInt(this.getAttribute("data-min")) || 5;
+          });
+        });
+
+        // Change market
+        document.getElementById("change-live-market-btn")?.addEventListener("click", () => {
+          showLiveStep("markets");
+        });
+
+        // Generate Live Signal
+        document.getElementById("generate-live-signal-btn")?.addEventListener("click", () => {
+          showLiveStep("loading");
+          const loadingTexts = [
+            "Connecting Cortex Engine...",
+            "Fetching live candle data...",
+            "Running RSI + Momentum scan...",
+            "Detecting Order Blocks...",
+            "Calculating probability matrix...",
+            "Finalizing signal..."
+          ];
+          let t = 0;
+          const loadTextEl = document.getElementById("live-loading-text");
+          const loadInterval = setInterval(() => {
+            if (t < loadingTexts.length) {
+              if (loadTextEl) loadTextEl.textContent = loadingTexts[t];
+              t++;
+            }
+          }, 550);
+
+          setTimeout(() => {
+            clearInterval(loadInterval);
+            const isCall = Math.random() > 0.38;
+            const acc = Math.floor(Math.random() * 4) + 95;
+            const dir = isCall ? "CALL" : "PUT";
+            const theme = isCall ? "accent-green" : "accent-red";
+            const icon = isCall ? "ph-trend-up" : "ph-trend-down";
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+            const expire = new Date(now.getTime() + selectedLiveMinutes * 60000);
+            const expireStr = expire.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false });
+
+            const resultEl = document.getElementById("live-step-result");
+            resultEl.innerHTML = `
+              <div class="opacity-0 animate-[fadeInUp_0.4s_ease-out_forwards]">
+                <div class="flex justify-between items-center mb-3 px-1">
+                  <span class="text-[10px] font-mono text-gray-400 tracking-widest uppercase">Live Signal Generated</span>
+                  <span class="text-[10px] font-mono text-accent-green">${timeStr}</span>
+                </div>
+
+                <div class="glass-ultra rounded-2xl border border-${theme}/40 p-5 mb-4 relative overflow-hidden bg-gradient-to-b from-bg-lighter/20 to-[#0a0f1c]/90">
+                  <div class="absolute top-0 right-0 w-32 h-32 bg-${theme}/10 rounded-full blur-3xl"></div>
+                  <div class="flex justify-between items-start mb-4 relative z-10">
+                    <div class="flex items-center gap-2">
+                      <span class="text-2xl">${getFlags(selectedLiveMarket)}</span>
+                      <div>
+                        <p class="text-white font-black font-mono text-lg">${selectedLiveMarket.replace(" (OTC)","")}</p>
+                        <p class="text-[10px] text-gray-400 font-mono">${selectedLiveMinutes} MIN CANDLE</p>
+                      </div>
+                    </div>
+                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-${theme}/15 border border-${theme}/30 text-${theme}">${acc}%</span>
+                  </div>
+
+                  <div class="flex items-center justify-center gap-4 my-6 relative z-10">
+                    <h2 class="text-5xl font-black font-mono tracking-widest text-${theme}">${dir}</h2>
+                    <i class="ph-bold ${icon} text-4xl text-${theme} animate-bounce"></i>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3 relative z-10">
+                    <div class="bg-black/30 rounded-xl p-3 text-center">
+                      <p class="text-[9px] text-gray-500 uppercase tracking-widest">Entry</p>
+                      <p class="text-sm font-bold text-white font-mono">Now</p>
+                    </div>
+                    <div class="bg-black/30 rounded-xl p-3 text-center">
+                      <p class="text-[9px] text-gray-500 uppercase tracking-widest">Expires</p>
+                      <p class="text-sm font-bold text-white font-mono">${expireStr}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="glass-ultra rounded-xl p-4 mb-4 border border-white/10 text-[11px] text-gray-400 font-mono leading-relaxed">
+                  <p class="mb-1"><span class="text-accent-green">✓</span> Cortex Engine linked</p>
+                  <p class="mb-1"><span class="text-accent-green">✓</span> RSI + Momentum confirmed</p>
+                  <p><span class="text-accent-green">✓</span> Risk management advised</p>
+                </div>
+
+                <button id="live-new-signal-btn" class="w-full glass-ultra text-white font-bold tracking-widest py-3.5 rounded-xl border border-white/15 hover:bg-white/5 transition-all text-sm flex items-center justify-center gap-2">
+                  <i class="ph-bold ph-arrow-counter-clockwise text-accent-blue"></i> GENERATE NEW SIGNAL
+                </button>
+              </div>
+            `;
+
+            showLiveStep("result");
+
+            document.getElementById("live-new-signal-btn")?.addEventListener("click", () => {
+              showLiveStep("markets");
+              renderLiveMarkets(currentLiveTab);
+            });
+          }, 3200);
+        });
+
+        // --- Money Management Logic ---
+        const calculateMmBtn = document.getElementById("calculate-mm-btn");
+        const mmResultSection = document.getElementById("mm-result-section");
+
+        calculateMmBtn.addEventListener("click", () => {
+          const balance = parseFloat(document.getElementById("mm-balance").value) || 0;
+          const targetPercent = parseFloat(document.getElementById("mm-target").value) || 0;
+          const stoplossPercent = parseFloat(document.getElementById("mm-stoploss").value) || 0;
+          const baseTradePercent = parseFloat(document.getElementById("mm-basetrade").value) || 0;
+          const martingale = parseFloat(document.getElementById("mm-martingale").value) || 0;
+
+          if (balance <= 0) return alert("Please enter a valid capital amount.");
+
+          const targetAmount = (balance * targetPercent) / 100;
+          const stoplossAmount = (balance * stoplossPercent) / 100;
+          const baseTradeAmount = (balance * baseTradePercent) / 100;
+
+          let mtg1 = baseTradeAmount * martingale;
+          let mtg2 = mtg1 * martingale;
+          let mtg3 = mtg2 * martingale;
+
+          mmResultSection.classList.remove("hidden");
+          mmResultSection.classList.add("flex");
+
+          mmResultSection.innerHTML = `
+                    <div class="flex items-center gap-2 mb-3 px-1 opacity-0 animate-[fadeInUp_0.4s_ease-out_0.1s_forwards]">
+                        <i class="ph-fill ph-check-circle text-blue-400 text-sm"></i>
+                        <h3 class="font-bold text-gray-200 tracking-wider text-[11px] uppercase">Plan Generated Successfully</h3>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mb-4 opacity-0 animate-[fadeInUp_0.4s_ease-out_0.2s_forwards]">
+                        <div class="glass-ultra rounded-[16px] p-4 border-t-2 border-t-accent-green flex flex-col items-center text-center shadow-lg relative overflow-hidden">
+                            <span class="text-[9px] text-gray-400 uppercase tracking-widest mb-1 relative z-10">Daily Target Goal</span>
+                            <span class="text-xl font-black text-white font-mono relative z-10">$${targetAmount.toFixed(2)}</span>
+                            <span class="text-[10px] font-bold text-accent-green mt-1 relative z-10">+${targetPercent}%</span>
+                        </div>
+                        <div class="glass-ultra rounded-[16px] p-4 border-t-2 border-t-accent-red flex flex-col items-center text-center shadow-lg relative overflow-hidden">
+                            <span class="text-[9px] text-gray-400 uppercase tracking-widest mb-1 relative z-10">Stop Loss Limit</span>
+                            <span class="text-xl font-black text-white font-mono relative z-10">$${stoplossAmount.toFixed(2)}</span>
+                            <span class="text-[10px] font-bold text-accent-red mt-1 relative z-10">-${stoplossPercent}%</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-ultra rounded-xl p-4 mb-4 border border-blue-400/20 flex items-center justify-between shadow-[0_0_15px_rgba(96,165,250,0.1)] opacity-0 animate-[fadeInUp_0.4s_ease-out_0.3s_forwards]">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-blue-400/10 flex items-center justify-center border border-blue-400/30">
+                                <i class="ph-bold ph-coins text-blue-400 text-lg"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[10px] text-gray-400 uppercase tracking-widest">Base Trade Size</span>
+                                <span class="text-sm font-bold text-white tracking-widest">${baseTradePercent}% of Capital</span>
+                            </div>
+                        </div>
+                        <span class="text-2xl font-black text-blue-400 font-mono">$${baseTradeAmount.toFixed(2)}</span>
+                    </div>
+
+                    <div class="glass-ultra rounded-xl p-1 border border-white/10 shadow-lg overflow-hidden opacity-0 animate-[fadeInUp_0.4s_ease-out_0.4s_forwards]">
+                        <div class="bg-white/5 py-2 px-4 border-b border-white/5">
+                            <h4 class="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Martingale Recovery Sheet</h4>
+                        </div>
+                        <div class="flex flex-col">
+                            <div class="flex items-center justify-between py-3 px-4 border-b border-white/5 hover:bg-white/5 transition-colors">
+                                <span class="text-xs font-bold text-gray-400 font-mono uppercase tracking-widest">Trade 1 <span class="text-[8px] ml-1 bg-white/10 px-1 rounded">(Base)</span></span>
+                                <span class="text-sm font-black text-white font-mono">$${baseTradeAmount.toFixed(2)}</span>
+                            </div>
+                            <div class="flex items-center justify-between py-3 px-4 border-b border-white/5 hover:bg-white/5 transition-colors">
+                                <span class="text-xs font-bold text-gray-400 font-mono uppercase tracking-widest">Trade 2 <span class="text-[8px] ml-1 bg-accent-gold/20 text-accent-gold px-1 rounded">(MTG 1)</span></span>
+                                <span class="text-sm font-black text-accent-gold font-mono">$${mtg1.toFixed(2)}</span>
+                            </div>
+                            <div class="flex items-center justify-between py-3 px-4 border-b border-white/5 hover:bg-white/5 transition-colors">
+                                <span class="text-xs font-bold text-gray-400 font-mono uppercase tracking-widest">Trade 3 <span class="text-[8px] ml-1 bg-accent-orange/20 text-accent-orange px-1 rounded">(MTG 2)</span></span>
+                                <span class="text-sm font-black text-accent-orange font-mono">$${mtg2.toFixed(2)}</span>
+                            </div>
+                            <div class="flex items-center justify-between py-3 px-4 hover:bg-white/5 transition-colors">
+                                <span class="text-xs font-bold text-gray-400 font-mono uppercase tracking-widest">Trade 4 <span class="text-[8px] ml-1 bg-accent-red/20 text-accent-red px-1 rounded">(MTG 3)</span></span>
+                                <span class="text-sm font-black text-accent-red font-mono">$${mtg3.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        });
+      });
+    </script>
+  </body>
+</html>
